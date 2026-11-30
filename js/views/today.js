@@ -13,6 +13,7 @@ import { toast } from '../toast.js';
 import { balance } from '../lib/balance.js';
 import { demoBanner } from './setup.js';
 import { openClass } from './grades.js';
+import { gradesToEnter, dismissToEnter } from '../lib/toenter.js';
 import { neededScore_ } from '../lib/grades.js';
 import { startFocus } from './focus.js';
 import { sheet, close } from '../sheet.js';
@@ -305,11 +306,20 @@ function hero(s, now) {
   </header>`;
 }
 
+/** "Grades to enter": things Classroom can't tell us (skill levels, letters). Tapping one opens that class's gradebook. */
+function toEnter(s) {
+  const list = gradesToEnter(s); if (!list.length || store.dev) return '';
+  return `<section class="enter-card"><div class="ec-head"><b>Grades to enter</b><span>${list.length}</span></div>
+    <p>These don't come through from Classroom. Add them so your grade stays right.</p>
+    ${list.slice(0, 4).map(x => { const c = store.cls(x.cls); return `<div class="ec-row" style="--c:${esc(c.color)}"><button data-enter="${esc(x.cls)}" data-title="${esc(x.kind === 'level' ? x.title : '')}"><b>${esc(c.short)}</b> ${esc(x.title)}</button><button class="ec-x" data-noscore="${esc(x.key)}" aria-label="Not graded, hide this">${icon('close')}</button></div>`; }).join('')}
+    ${list.length > 4 ? `<p class="ec-more">and ${list.length - 4} more in Grades</p>` : ''}</section>`;
+}
+
 export function renderToday(el) {
   const s = store.snap, now = store.now();
   if (!s) { el.innerHTML = '<p class="empty">Loading your classes…</p>'; return; }
-  if (!el.querySelector('#t-hero')) el.innerHTML = '<div id="t-hero"></div><div id="t-demo"></div><div class="section first"><div id="t-filters"></div><div class="agenda" id="agenda"></div></div><div id="t-feed"></div>';
-  const parts = { '#t-demo': demoBanner(), '#t-hero': hero(s, now), '#t-filters': filtersBar(s), '#agenda': render(s, now), '#t-feed': updates(s, now) };
+  if (!el.querySelector('#t-hero')) el.innerHTML = '<div id="t-hero"></div><div id="t-demo"></div><div id="t-enter"></div><div class="section first"><div id="t-filters"></div><div class="agenda" id="agenda"></div></div><div id="t-feed"></div>';
+  const parts = { '#t-demo': demoBanner(), '#t-enter': toEnter(s), '#t-hero': hero(s, now), '#t-filters': filtersBar(s), '#agenda': render(s, now), '#t-feed': updates(s, now) };
   flip(el, () => { for (const k in parts) { const n = el.querySelector(k); if (n._html !== parts[k]) { n.innerHTML = parts[k]; n._html = parts[k]; } } });
   if (!introDone) { el.classList.add('intro'); introDone = true; setTimeout(() => el.classList.remove('intro'), 1100); }
 }
@@ -326,6 +336,11 @@ function toggleCollapse(btn) {
 
 export function bindToday(el) {
   makeAgendaSortable(el, ({ id, group, ids }) => T.moveToGroup(id, group, ids));
+  on(el, 'click', '[data-enter]', (e, b) => {
+    const t = b.dataset.title; location.hash = '#grades';
+    setTimeout(() => { openClass(b.dataset.enter); setTimeout(() => { const i = document.querySelector('.page .add-score [name=a]'); if (i && t) { i.value = t; i.closest('form').scrollIntoView({ behavior: 'smooth', block: 'center' }); } }, 250); }, 60);
+  });
+  on(el, 'click', '[data-noscore]', (e, b) => { dismissToEnter(b.dataset.noscore); store.emit(); toast('Hidden. It won\'t ask about that one again.'); });
   on(el, 'click', '[data-feed]', (e, b) => { if (b.dataset.feed) { location.hash = '#grades'; setTimeout(() => openClass(b.dataset.feed), 60); } });
   on(el, 'click', '[data-act], [data-filter]', (e, b) => {
     if (b.dataset.filter !== undefined) {

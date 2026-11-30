@@ -2,6 +2,8 @@
 import { store, THEMES } from '../store.js';
 import { sheet } from '../sheet.js';
 import { on } from '../util.js';
+import { SCRIPT_URL } from '../config.js';
+import { profileHTML, bindProfile } from './profile.js';
 
 const ACCENTS = ['#7a1a30', '#9e1631', '#b3253b', '#c56a1d', '#b08a12', '#2f7d4f', '#137a7f', '#2252c9', '#3a3fa8', '#6b3fa0', '#3b3b3b'];
 import { CLASS_LIGHT as CLASS_COLORS } from '../store.js';
@@ -18,8 +20,8 @@ const PREVIEW = {
 function body() {
   const p = store.prefs;
   const pressed = c => `aria-pressed="${c}"`;
-  return `
-    <h3 class="set-h" style="margin-top:4px">Look</h3>
+  return `${profileHTML()}
+    <h3 class="set-h">Look</h3>
     <p class="hint" style="margin:0">Each look changes layout, type and color. Then make it yours below.</p>
     <div class="field"><div class="label">Look</div><div class="theme-cards">${Object.entries(THEMES).map(([k, t]) =>
       `<button class="theme-card" data-theme-pick="${k}" ${pressed(p.theme === k)}><div class="pv" style="${PREVIEW[k]}"></div><b>${t.name}</b><small>${t.blurb}</small></button>`).join('')}</div></div>
@@ -54,16 +56,17 @@ function body() {
       <li><i style="--k:linear-gradient(90deg,#2f7d4f 0 25%,#2b4f9e 0 50%,#a8780a 0 75%,#6b3fa0 0)"></i><span><b>Class colors</b> only tell you which class. Folders use their class color unless you pick one.</span></li></ul></div>
     ${store.snap ? `<div class="field"><div class="label">Class colors</div><div class="class-colors">${store.snap.classes.map(c => { const cur = store.cls(c.id).base; return `<div class="cc"><span class="cc-name"><i class="dot" style="--c:${cur}"></i>${c.short}</span><div class="swatches small">${CLASS_COLORS.map(x => `<button class="swatch" style="--sw:${x}" data-cc="${c.id}" data-col="${x}" aria-pressed="${cur.toLowerCase() === x}" aria-label="${c.short} ${x}"></button>`).join('')}</div></div>`; }).join('')}</div></div>` : ''}
     <h3 class="set-h">Account</h3>
-    <div class="field">${store.conn && store.conn.mode === 'gas' ? `<p class="note" style="margin:0">Signed in with your Packer Google account${store.conn.email ? ` (<b>${store.conn.email}</b>)` : ''}. Your data is in a "Pelican Portal Data" sheet in your own Google Drive. Nobody else can see it.</p>`
+    <div class="field">${store.conn && store.conn.mode === 'gas' ? `<p class="note" style="margin:0">Signed in with your Packer Google account${store.conn.email ? ` (<b>${store.conn.email}</b>)` : ''}. Your data is in a "Pelican Portal Data" sheet in your own Google Drive. Nobody else can see it.</p><a class="btn quiet" href="https://accounts.google.com/AccountChooser?continue=${encodeURIComponent(SCRIPT_URL)}" target="_blank" rel="noopener">Use a different Google account</a>`
       : store.conn && store.conn.mode === 'google' ? `<p class="note" style="margin:0 0 10px">Signed in as <b>${store.conn.email}</b>. Your data is saved in your own Google Drive, hidden from everyone else.</p><button class="btn quiet" data-signout>Sign out on this device</button>`
       : store.conn ? `<p class="note" style="margin:0 0 10px">Connected to your Pelican Portal sheet. Your data lives in your Google account.</p><button class="btn quiet" data-disconnect>Disconnect this phone</button>` : `<p class="note" style="margin:0 0 10px">You're seeing sample data.</p><button class="btn" data-act="setup">Set up with your classes</button>`}</div>
     <div class="row-actions"><button class="btn quiet" data-reset>Reset to ${THEMES[p.theme].name} defaults</button></div>`;
 }
 
 export function openLook() {
-  const s = sheet('Settings', body());
+  const s = sheet('You', body(), { label: 'Profile and settings' });
   const redraw = () => { const b = s.el.querySelector('.sheet-body'); const y = s.el.scrollTop; b.innerHTML = body(); s.el.scrollTop = y; };
   const root = s.el;
+  bindProfile(root);
   on(root, 'click', '[data-theme-pick]', (e, b) => { store.savePrefs({ theme: b.dataset.themePick, accent: null, radius: null }); redraw(); });
   on(root, 'click', '[data-mode-pick]', (e, b) => { store.savePrefs({ mode: b.dataset.modePick }); redraw(); });
   on(root, 'click', '[data-accent]', (e, b) => { store.savePrefs({ accent: b.dataset.accent || null }); redraw(); });

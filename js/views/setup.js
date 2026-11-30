@@ -61,14 +61,17 @@ export async function signOutHere() {
 
 /** After connecting: confirm classes, how each is graded, and targets. */
 export async function openClassWizard(api) {
-  let list = [];
-  try { list = await api('setup.courses'); } catch (e) { toast('Couldn\'t load your classes: ' + e.message); return; }
+  // Open right away; fill in when Classroom answers (it can take a few seconds).
+  const sh = sheet('Set up your classes', `<div class="wz-wait"><span class="dots"><i></i><i></i><i></i></span><p>Getting your classes from Google Classroom</p>${'<div class="skel"></div>'.repeat(5)}</div>`);
+  let list = [], cur = {};
+  try { [list, cur] = await Promise.all([api('setup.courses'), api('settings.get').catch(() => ({}))]); }
+  catch (e) { toast('Couldn\'t load your classes: ' + e.message); close(); return; }
+  if (!document.body.contains(sh.el)) return;
   const types = [['weighted', 'Weighted categories'], ['points', 'Total points'], ['standards:packer-language', 'World Language dept. standards (all languages)'], ['standards:packer-bio', 'Bio dept. standards'], ['standards:average', 'Other standards (average of levels)'], ['letter', 'Letter from teacher']];
   const letters = ['A', 'A-', 'B+', 'B', 'B-', 'C+'];
-  let cur = {}; try { cur = await api('settings.get'); } catch {}
   list = list.map(c => { const old = (cur.classes || []).find(x => x.courseId === c.courseId); return old ? Object.assign({}, c, old, { name: c.name }) : c; });
   const pf = cur.profile || {}, pg = cur.priorGpa || {}, yr = new Date().getFullYear();
-  const sh = sheet('Set up your classes', `
+  sh.el.querySelector('.sheet-body').innerHTML = `
     <h3 class="set-h">About you</h3>
     <div class="field"><label for="w-name">Your name</label><input class="text-input" id="w-name" value="${esc(pf.name || '')}" placeholder="First name is fine"></div>
     <div class="field"><div class="label">Class of</div><div class="seg" id="w-yr">${[yr + 1, yr + 2, yr + 3, yr + 4].map(y => `<button data-v="${y}" aria-pressed="${String(pf.year) === String(y)}">${y}</button>`).join('')}</div></div>
@@ -85,7 +88,9 @@ export async function openClassWizard(api) {
       <div class="two"><input class="text-input" value="${esc(c.short)}" aria-label="Short name"><select class="text-input" aria-label="How it's graded">${types.map(([v, n]) => `<option value="${v}" ${(c.type === 'standards' ? 'standards:' + (c.standards.preset === 'packer-spanish' ? 'packer-language' : c.standards.preset) : c.type) === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
       ${c.detectedCategories && c.detectedCategories.length ? `<p class="note" style="margin:0">Categories from Classroom: ${c.detectedCategories.map(x => esc(x.name) + (x.weight ? ' ' + Math.round(x.weight * 100) + '%' : '')).join(', ')}</p>` : ''}
     </div>`).join('')}</div>
-    <div class="row-actions"><button class="btn" data-finish>Finish setup</button></div>`);
+    <div class="row-actions"><button class="btn" data-finish>Finish setup</button></div>`;
+  sh.el.querySelector('.sheet-body').classList.add('wz-in');
+
   const el = sh.el;
   on(el, 'click', '#tg button, #w-yr button, #w-hw button', (e, b) => b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)));
   el.querySelector('[data-finish]').onclick = async () => {

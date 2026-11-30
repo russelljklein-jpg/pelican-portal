@@ -915,3 +915,26 @@ html[data-look="bold"] .avatar { color: var(--accent-ink); }
 .splash .ld-bar { width: 120px; margin-top: 6px; }
 .splash.out .ld-bird { transform: translateX(30px); opacity: 0; transition: transform .4s, opacity .3s; }
 .opt { font-weight: 500; color: var(--ink-3); font-size: var(--t-xs); margin-left: 4px; }
+
+/* Instant feedback: sheets open first, then fill */
+.wz-wait { display: grid; gap: 10px; padding-top: 6px; }
+.wz-wait p { margin: 0 0 6px; color: var(--ink-2); font-size: var(--t-sm); }
+.skel { height: 64px; border-radius: var(--radius-sm); background: linear-gradient(90deg, var(--surface-2) 0%, color-mix(in oklab, var(--surface-2) 60%, var(--bg)) 50%, var(--surface-2) 100%) 0 0 / 200% 100%; animation: shimmer 1.2s linear infinite; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+.dots { display: inline-flex; gap: 5px; } .dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: dot 1s ease-in-out infinite; } .dots i:nth-child(2) { animation-delay: .15s; } .dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes dot { 50% { transform: translateY(-5px); opacity: .5; } }
+.sheet-body.wz-in > * { animation: rise .35s var(--ease) both; }
+.btn, .chip, .seg button, .iconbtn, .avatar, .tab, .class-row, .swatch { transition: transform .12s ease; }
+.btn:active, .chip:active, .seg button:active, .class-row:active, .swatch:active { transform: scale(.97); }
+.btn.busy { pointer-events: none; opacity: .75; }
+
+/* Grades to enter */
+.enter-card { margin: 14px var(--page-x) 0; padding: 14px 14px 10px; border-radius: var(--radius-sm); background: var(--surface); box-shadow: var(--shadow), inset 3px 0 0 var(--bad); }
+.ec-head { display: flex; align-items: center; gap: 8px; } .ec-head b { font: 800 18px/1.1 var(--font-display, var(--font)); }
+.ec-head span { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--bad); color: #fff; font: 750 12px/22px var(--font); text-align: center; }
+.enter-card > p { margin: 4px 0 8px; font-size: var(--t-sm); color: var(--ink-2); }
+.ec-row { display: flex; align-items: center; border-top: 1px solid var(--line); }
+.ec-row > button:first-child { flex: 1; min-width: 0; text-align: left; padding: 10px 0; font-size: var(--t-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ec-row b { color: var(--c); margin-right: 4px; }
+.ec-x { width: 32px; height: 32px; display: grid; place-items: center; color: var(--ink-3); } .ec-x svg { width: 14px; height: 14px; }
+.ec-more { margin: 6px 0 0; font-size: var(--t-xs); color: var(--ink-3); }

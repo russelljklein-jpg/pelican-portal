@@ -8,7 +8,9 @@ import { icon } from './icons.js';
 import { $, on } from './util.js';
 import { renderToday, bindToday } from './views/today.js';
 import { openLook } from './views/look.js';
-import { openProfile, initials } from './views/profile.js';
+import { initials } from './views/profile.js';
+import { gradesToEnter } from './lib/toenter.js';
+const toEnterN = s => store.dev ? 0 : gradesToEnter(s).length;
 import { splashStatus, showLoader } from './loader.js';
 import { openAdd } from './views/edit.js';
 import { resumeFocus } from './views/focus.js';
@@ -35,16 +37,14 @@ function shell() {
         <span class="mark" role="img" aria-label="Pelican Portal"></span>
         <span class="where" id="where"></span>
         <button class="iconbtn" aria-label="Search">${icon('search')}</button>
-        <button class="iconbtn" aria-label="Look and settings" id="gear">${icon('settings')}</button>
-        <button class="avatar" aria-label="Your profile" id="me"><span></span></button>
+        <button class="avatar" aria-label="Profile and settings" id="me"><span></span></button>
       </header>
       <main id="view"></main>
     </div>
     <button class="fab" aria-label="Add a task">${icon('plus')}</button>
     <nav class="tabbar" aria-label="Sections"><div class="tabs-in"><span class="tab-ind" aria-hidden="true"></span>${TABS.map(t => `<a class="tab" href="#${t.id}" data-tab="${t.id}"><b>${t.label}</b><small data-meta="${t.id}">&nbsp;</small></a>`).join('')}</div></nav>`;
   addEventListener('scroll', onScroll, { passive: true });
-  $('#gear').onclick = openLook;
-  $('#me').onclick = () => openProfile();
+  $('#me').onclick = () => openLook();
   const paint = () => { const a = document.querySelector('#me span'); if (a) a.textContent = initials(); };
   paint(); store.on(paint);
   document.querySelector('.fab').onclick = () => openAdd();
@@ -60,7 +60,7 @@ function navMeta() {
   const meta = {
     today: left ? `${left} left` : 'All done',
     calendar: s.cycle && s.cycle[k] ? `Day ${s.cycle[k]}` : new Date(now).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
-    grades: `${(s.classes || []).length} classes`,
+    grades: toEnterN(s) ? `${toEnterN(s)} to enter` : `${(s.classes || []).length} classes`,
     insights: t ? `${store.cls(t.cls).short} test, ${when(t.days)}` : 'No tests soon',
   };
   document.querySelectorAll('[data-meta]').forEach(el => { const v = meta[el.dataset.meta]; if (v && el.textContent !== v) el.textContent = v; });
@@ -121,10 +121,9 @@ async function boot() {
   } else {
     const cached = store.cachedSnap(); if (cached) store.setSnap(cached);
     if (store.conn.mode === 'google') import('./google.js').then(g => g.loadGis()).catch(() => {});
-    if (HOST === 'gas') ask('ping').then(p => {           // one call first, so a brand-new student's data sheet is made once
-      store.conn.email = p.email;
-      if (p.setup) return refresh(false);
-      hideSplashNow(); openClassWizard(ask);
+    if (HOST === 'gas') refresh(false).then(snap => {     // one call: your saved copy shows instantly, this brings it up to date
+      if (!snap.classes || !snap.classes.length) { hideSplashNow(); openClassWizard(ask); }
+      ask('ping').then(p => { store.conn.email = p.email; store.emit(); }).catch(() => {});
     }).catch(e => { hideSplashNow(); toast(e.message); });
     else refresh(false).then(() => flushQueue()).catch(e => {
       if (e && e.needSignIn && !store.snap) { store.conn = null; store.dev = true; fetch(A + (q.get('dev') === 'fixture' ? 'dev/fixture.json' : 'dev/demo.json')).then(r => r.json()).then(s => { store.devNow = s.at; store.setSnap(s); openSetup(); }); }
