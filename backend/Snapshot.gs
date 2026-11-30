@@ -23,6 +23,8 @@ function buildSnapshot_(fresh) {
   classes.forEach(c => {
     let work = [];
     if (c.courseId) { try { work = courseWork_(c.courseId, fresh); } catch (e) { errors.push(c.short + ': ' + e.message); } }
+    const mine = S.itemScores || {};           // grades you typed in for work Classroom shows no score for
+    work = work.map(w => w.score == null && mine[w.id] ? Object.assign({}, w, { score: +mine[w.id].score, max: +mine[w.id].max || w.max || 100, manual: true }) : w);
     graded[c.id] = gradeClass_(c, work, scores[c.id] || [], ctx);
     if (c.courseId && c.syllabus) {
       try { const sy = syllabusFor_(c, c.courseId, fresh); syllabus[c.id] = sy.items; sessions[c.id] = sy.sessions; docs[c.id] = sy.doc; }
@@ -56,7 +58,7 @@ function buildSnapshot_(fresh) {
         pct: g.pct, letter: g.letter, partial: g.partial, projected: g.projected, cats: g.cats, terms: g.terms, skills: g.skills,
         rows: g.rows || [],
         items: g.items.map(w => ({ id: w.id, title: w.title, cat: w.catName, ccat: w.cat || '', counted: w.counted, due: w.due, at: w.at, created: w.created,
-          score: w.score, max: w.max, status: w.status, late: w.late, link: w.link })),
+          score: w.score, max: w.max, manual: !!w.manual, status: w.status, late: w.late, link: w.link })),
       };
     }),
     tasks: ranked.concat(tasks.filter(t => t.done)).map(t => {

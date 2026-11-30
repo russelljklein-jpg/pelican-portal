@@ -75,7 +75,7 @@ function route_(fn, a) {
     }
     case 'task.update': {
       const p = a.patch || {}, out = {};
-      ['label', 'folder', 'effort', 'notes', 'mins', 'cls', 'plan', 'order', 'block'].forEach(k => { if (k in p) out[k] = p[k] == null ? '' : p[k]; });
+      ['label', 'folder', 'effort', 'notes', 'mins', 'cls', 'plan', 'order', 'block', 'ok'].forEach(k => { if (k in p) out[k] = p[k] == null ? '' : p[k]; });
       if ('date' in p) out.due = parseYmd_(p.date);
       if ('time' in p) out.time = to12_(p.time);
       const isMine = /^my_/.test(a.id);
@@ -133,7 +133,7 @@ function route_(fn, a) {
 
     case 'settings.get': { const S = settings_(); return { target: S.target, profile: S.profile, classes: S.classes, scale: S.scale, terms: S.terms, priorGpa: S.priorGpa, school: S.school, effortMins: S.effortMins, nightBudget: S.nightBudget, features: S.features, reminderLead: S.reminderLead, scheduleCalendars: S.scheduleCalendars }; }
     case 'settings.save': {
-      const allowed = ['target', 'profile', 'classes', 'scale', 'terms', 'priorGpa', 'school', 'effortMins', 'nightBudget', 'features', 'reminderLead', 'scheduleCalendars'];
+      const allowed = ['target', 'profile', 'classes', 'scale', 'terms', 'priorGpa', 'school', 'effortMins', 'nightBudget', 'features', 'reminderLead', 'scheduleCalendars', 'itemScores'];
       const patch = {}; allowed.forEach(k => { if (k in (a.patch || {})) patch[k] = a.patch[k]; });
       const wasRem = settings_().features.reminders;
       saveSettings_(patch);

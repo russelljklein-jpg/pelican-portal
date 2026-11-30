@@ -178,8 +178,12 @@ function gradeClass_(cls, work, scores, ctx) {
   var out = { items: items, cats: [], terms: [], skills: [], pct: null, letter: '', partial: false, projected: null };
 
   if (cls.type === 'letter') {
-    out.letter = cls.manualLetter || '';
-    out.pct = out.letter ? null : null;
+    // Letter classes: your letter, unless you've typed in grades for returned work; then those points.
+    var got = items.filter(function (w) { return w.score != null && w.max > 0 && !w.excused; });
+    if (got.length) {
+      var e = 0, p = 0; got.forEach(function (w) { e += w.score; p += w.max; });
+      out.pct = Math.round(e / p * 10000) / 100; out.letter = letterFor_(out.pct, ctx.scale); out.fromWork = true;
+    } else out.letter = cls.manualLetter || '';
     return out;
   }
   if (cls.type === 'standards') {

@@ -7,7 +7,7 @@ const TEST_RE = /\b(test|quiz|exam|midterm|final exam|assessment|learning check|
 const NOT_TEST_RE = /\b(practice|review sheet|study guide|retake form|corrections?)\b/i;
 
 // ---------- state rows (Tasks tab) ----------
-const TCOL = { id: 0, source: 1, cls: 2, label: 3, due: 4, time: 5, folder: 6, effort: 7, mins: 8, notes: 9, done: 10, hidden: 11, studyFor: 12, updated: 13, plan: 14, order: 15, block: 16 };
+const TCOL = { id: 0, source: 1, cls: 2, label: 3, due: 4, time: 5, folder: 6, effort: 7, mins: 8, notes: 9, done: 10, hidden: 11, studyFor: 12, updated: 13, plan: 14, order: 15, block: 16, ok: 17 };
 function taskState_() {
   const o = {};
   rows_('Tasks').forEach(r => {
@@ -15,7 +15,7 @@ function taskState_() {
     o[r[0]] = { id: r[0], source: r[1], cls: r[2], label: r[3], due: r[4] instanceof Date ? day0_(r[4]) : (r[4] === '' ? null : r[4]),
       time: r[5], folder: r[6], effort: r[7], mins: r[8] === '' ? null : +r[8], notes: r[9], done: r[10] === true, hidden: r[11] === true, studyFor: r[12],
       updated: r[13] instanceof Date ? r[13].getTime() : null, plan: r[14] instanceof Date ? ymd_(r[14]) : String(r[14] || ''), order: r[15] === '' || r[15] == null ? null : +r[15],
-      block: r[16] instanceof Date ? r[16].getTime() : (r[16] === '' || r[16] == null ? null : +r[16]) };
+      block: r[16] instanceof Date ? r[16].getTime() : (r[16] === '' || r[16] == null ? null : +r[16]), ok: r[17] === true || r[17] === 'TRUE' || r[17] === 1 };
   });
   return o;
 }
@@ -136,7 +136,8 @@ function buildTasks_(input) {
     t.mins = s && s.mins ? s.mins : Math.round((mins[t.effort] || 40) * f / 5) * 5 || 5;
     t.estimated = !(s && s.mins);
     if (t.at == null && t.due != null && t.time) { const m = minutesOfPure_(t.time); if (m != null) t.at = t.due + m * 60000; }
-    t.missing = !t.done && t.due != null && (t.at != null ? t.at < now : t.due < today);
+    t.ok = !!(s && s.ok);                              // you said it isn't missing (turned in on paper, excused, teacher's mistake)
+    t.missing = !t.done && !t.ok && t.due != null && (t.at != null ? t.at < now : t.due < today);
     return t;
   }).filter(t => !t.hidden);
 }

@@ -60,7 +60,7 @@ function cacheDrop_(key) { CacheService.getUserCache().remove(key + ':n'); }
 // ======================================================================
 const TABS = {
   Settings: ['Key', 'Value'],
-  Tasks: ['Id', 'Source', 'Class', 'Label', 'Due', 'Time', 'Folder', 'Effort', 'Minutes', 'Notes', 'Done', 'Hidden', 'Study for', 'Updated', 'Do on', 'Order', 'Block'],
+  Tasks: ['Id', 'Source', 'Class', 'Label', 'Due', 'Time', 'Folder', 'Effort', 'Minutes', 'Notes', 'Done', 'Hidden', 'Study for', 'Updated', 'Do on', 'Order', 'Block', 'Not missing'],
   Scores: ['Id', 'Class', 'Assessment', 'Date', 'Skill', 'Value', 'Ref'],
   History: ['Date', 'Grades', 'GPA'],
   Feed: ['Time', 'Type', 'Class', 'Text', 'Ref'],

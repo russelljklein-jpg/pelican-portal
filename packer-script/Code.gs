@@ -78,7 +78,7 @@ function route_(fn, a) {
     }
     case 'task.update': {
       const p = a.patch || {}, out = {};
-      ['label', 'folder', 'effort', 'notes', 'mins', 'cls', 'plan', 'order', 'block'].forEach(k => { if (k in p) out[k] = p[k] == null ? '' : p[k]; });
+      ['label', 'folder', 'effort', 'notes', 'mins', 'cls', 'plan', 'order', 'block', 'ok'].forEach(k => { if (k in p) out[k] = p[k] == null ? '' : p[k]; });
       if ('date' in p) out.due = parseYmd_(p.date);
       if ('time' in p) out.time = to12_(p.time);
       const isMine = /^my_/.test(a.id);
@@ -136,7 +136,7 @@ function route_(fn, a) {
 
     case 'settings.get': { const S = settings_(); return { target: S.target, profile: S.profile, classes: S.classes, scale: S.scale, terms: S.terms, priorGpa: S.priorGpa, school: S.school, effortMins: S.effortMins, nightBudget: S.nightBudget, features: S.features, reminderLead: S.reminderLead, scheduleCalendars: S.scheduleCalendars }; }
     case 'settings.save': {
-      const allowed = ['target', 'profile', 'classes', 'scale', 'terms', 'priorGpa', 'school', 'effortMins', 'nightBudget', 'features', 'reminderLead', 'scheduleCalendars'];
+      const allowed = ['target', 'profile', 'classes', 'scale', 'terms', 'priorGpa', 'school', 'effortMins', 'nightBudget', 'features', 'reminderLead', 'scheduleCalendars', 'itemScores'];
       const patch = {}; allowed.forEach(k => { if (k in (a.patch || {})) patch[k] = a.patch[k]; });
       const wasRem = settings_().features.reminders;
       saveSettings_(patch);
@@ -307,7 +307,7 @@ function cacheDrop_(key) { CacheService.getUserCache().remove(key + ':n'); }
 // ======================================================================
 const TABS = {
   Settings: ['Key', 'Value'],
-  Tasks: ['Id', 'Source', 'Class', 'Label', 'Due', 'Time', 'Folder', 'Effort', 'Minutes', 'Notes', 'Done', 'Hidden', 'Study for', 'Updated', 'Do on', 'Order', 'Block'],
+  Tasks: ['Id', 'Source', 'Class', 'Label', 'Due', 'Time', 'Folder', 'Effort', 'Minutes', 'Notes', 'Done', 'Hidden', 'Study for', 'Updated', 'Do on', 'Order', 'Block', 'Not missing'],
   Scores: ['Id', 'Class', 'Assessment', 'Date', 'Skill', 'Value', 'Ref'],
   History: ['Date', 'Grades', 'GPA'],
   Feed: ['Time', 'Type', 'Class', 'Text', 'Ref'],
@@ -570,8 +570,12 @@ function gradeClass_(cls, work, scores, ctx) {
   var out = { items: items, cats: [], terms: [], skills: [], pct: null, letter: '', partial: false, projected: null };
 
   if (cls.type === 'letter') {
-    out.letter = cls.manualLetter || '';
-    out.pct = out.letter ? null : null;
+    // Letter classes: your letter, unless you've typed in grades for returned work; then those points.
+    var got = items.filter(function (w) { return w.score != null && w.max > 0 && !w.excused; });
+    if (got.length) {
+      var e = 0, p = 0; got.forEach(function (w) { e += w.score; p += w.max; });
+      out.pct = Math.round(e / p * 10000) / 100; out.letter = letterFor_(out.pct, ctx.scale); out.fromWork = true;
+    } else out.letter = cls.manualLetter || '';
     return out;
   }
   if (cls.type === 'standards') {
@@ -902,6 +906,8 @@ function buildSnapshot_(fresh) {
   classes.forEach(c => {
     let work = [];
     if (c.courseId) { try { work = courseWork_(c.courseId, fresh); } catch (e) { errors.push(c.short + ': ' + e.message); } }
+    const mine = S.itemScores || {};           // grades you typed in for work Classroom shows no score for
+    work = work.map(w => w.score == null && mine[w.id] ? Object.assign({}, w, { score: +mine[w.id].score, max: +mine[w.id].max || w.max || 100, manual: true }) : w);
     graded[c.id] = gradeClass_(c, work, scores[c.id] || [], ctx);
     if (c.courseId && c.syllabus) {
       try { const sy = syllabusFor_(c, c.courseId, fresh); syllabus[c.id] = sy.items; sessions[c.id] = sy.sessions; docs[c.id] = sy.doc; }
@@ -935,7 +941,7 @@ function buildSnapshot_(fresh) {
         pct: g.pct, letter: g.letter, partial: g.partial, projected: g.projected, cats: g.cats, terms: g.terms, skills: g.skills,
         rows: g.rows || [],
         items: g.items.map(w => ({ id: w.id, title: w.title, cat: w.catName, ccat: w.cat || '', counted: w.counted, due: w.due, at: w.at, created: w.created,
-          score: w.score, max: w.max, status: w.status, late: w.late, link: w.link })),
+          score: w.score, max: w.max, manual: !!w.manual, status: w.status, late: w.late, link: w.link })),
       };
     }),
     tasks: ranked.concat(tasks.filter(t => t.done)).map(t => {
@@ -1239,7 +1245,7 @@ const TEST_RE = /\b(test|quiz|exam|midterm|final exam|assessment|learning check|
 const NOT_TEST_RE = /\b(practice|review sheet|study guide|retake form|corrections?)\b/i;
 
 // ---------- state rows (Tasks tab) ----------
-const TCOL = { id: 0, source: 1, cls: 2, label: 3, due: 4, time: 5, folder: 6, effort: 7, mins: 8, notes: 9, done: 10, hidden: 11, studyFor: 12, updated: 13, plan: 14, order: 15, block: 16 };
+const TCOL = { id: 0, source: 1, cls: 2, label: 3, due: 4, time: 5, folder: 6, effort: 7, mins: 8, notes: 9, done: 10, hidden: 11, studyFor: 12, updated: 13, plan: 14, order: 15, block: 16, ok: 17 };
 function taskState_() {
   const o = {};
   rows_('Tasks').forEach(r => {
@@ -1247,7 +1253,7 @@ function taskState_() {
     o[r[0]] = { id: r[0], source: r[1], cls: r[2], label: r[3], due: r[4] instanceof Date ? day0_(r[4]) : (r[4] === '' ? null : r[4]),
       time: r[5], folder: r[6], effort: r[7], mins: r[8] === '' ? null : +r[8], notes: r[9], done: r[10] === true, hidden: r[11] === true, studyFor: r[12],
       updated: r[13] instanceof Date ? r[13].getTime() : null, plan: r[14] instanceof Date ? ymd_(r[14]) : String(r[14] || ''), order: r[15] === '' || r[15] == null ? null : +r[15],
-      block: r[16] instanceof Date ? r[16].getTime() : (r[16] === '' || r[16] == null ? null : +r[16]) };
+      block: r[16] instanceof Date ? r[16].getTime() : (r[16] === '' || r[16] == null ? null : +r[16]), ok: r[17] === true || r[17] === 'TRUE' || r[17] === 1 };
   });
   return o;
 }
@@ -1368,7 +1374,8 @@ function buildTasks_(input) {
     t.mins = s && s.mins ? s.mins : Math.round((mins[t.effort] || 40) * f / 5) * 5 || 5;
     t.estimated = !(s && s.mins);
     if (t.at == null && t.due != null && t.time) { const m = minutesOfPure_(t.time); if (m != null) t.at = t.due + m * 60000; }
-    t.missing = !t.done && t.due != null && (t.at != null ? t.at < now : t.due < today);
+    t.ok = !!(s && s.ok);                              // you said it isn't missing (turned in on paper, excused, teacher's mistake)
+    t.missing = !t.done && !t.ok && t.due != null && (t.at != null ? t.at < now : t.due < today);
     return t;
   }).filter(t => !t.hidden);
 }

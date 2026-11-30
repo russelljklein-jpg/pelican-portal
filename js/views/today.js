@@ -36,6 +36,9 @@ function dueText(t, now) {
   if (t.missing) return 'Missing, was due ' + relDay(t.due, now);
   return 'Due ' + relDay(t.due, now) + (t.time ? ' at ' + t.time : '');
 }
+/** Sitting on a day you chose (Do tomorrow, Balance my week, dragging), not its due date. */
+const moved = t => !t.done && /^\d{4}-/.test(t.plan || '') && t.due != null && t.plan !== ymd(t.due);
+
 /** Phone version: as few words as possible. "Tmrw 8 AM", "Wed", "Missing". */
 function dueShort(t, now) {
   if (t.due == null) return '';
@@ -92,7 +95,7 @@ export function taskRow(t, o = {}) {
     <button class="check" data-act="toggle" aria-label="${t.done ? 'Mark not done' : 'Mark done'}: ${esc(t.label)}" ${t.turnedIn ? 'disabled' : ''}>${icon('check')}</button>
     <button class="t-body" data-act="expand" aria-expanded="${open}" aria-label="${esc(t.label)}, show details">
       <span class="t-title">${esc(t.label)}</span>
-      <span class="t-meta">${c.short ? `<span class="t-cls">${esc(c.short)}</span>` : ''}<span class="t-due${t.missing ? ' urgent' : ''}"><span class="long">${esc(dueText(t, now))}</span><span class="short">${esc(dueShort(t, now))}</span></span>${metaBits(t, test)}${t.link ? `<a class="t-link" href="${esc(t.link)}" target="_blank" rel="noopener" aria-label="Open ${esc(t.label)}"><span>Open</span> ${icon('out')}</a>` : ''}</span>
+      <span class="t-meta">${c.short ? `<span class="t-cls">${esc(c.short)}</span>` : ''}${moved(t) ? `<span class="t-moved">Moved here</span>` : ''}<span class="t-due${t.missing ? ' urgent' : ''}"><span class="long">${esc(dueText(t, now))}</span><span class="short">${esc(dueShort(t, now))}</span></span>${metaBits(t, test)}${t.link ? `<a class="t-link" href="${esc(t.link)}" target="_blank" rel="noopener" aria-label="Open ${esc(t.label)}"><span>Open</span> ${icon('out')}</a>` : ''}</span>
       ${need ? `<span class="t-need">${esc(need)}</span>` : ''}
     </button>
     <span class="t-side">${side(t)}</span>
@@ -108,6 +111,8 @@ function details(t, why) {
   return `${why || t.notes || plan ? `<p class="t-notes">${[why && why.charAt(0).toUpperCase() + why.slice(1), plan, t.notes].filter(Boolean).map(esc).join('. ')}</p>` : ''}
     <div class="t-acts">
       ${!t.done && !(t.plan === ymd(store.now() + DAY)) ? '<button class="btn quiet small" data-act="tomorrow">Do tomorrow</button>' : ''}
+      ${moved(t) ? '<button class="btn quiet small" data-act="unplan">Back to its due date</button>' : ''}
+      ${t.missing && t.source !== 'custom' ? '<button class="btn quiet small" data-act="notmissing">Not missing</button>' : ''}
       <button class="btn quiet small" data-act="open">Edit</button></div>`;
 }
 
@@ -318,8 +323,8 @@ function toEnter(s) {
 export function renderToday(el) {
   const s = store.snap, now = store.now();
   if (!s) { el.innerHTML = '<p class="empty">Loading your classes…</p>'; return; }
-  if (!el.querySelector('#t-hero')) el.innerHTML = '<div id="t-hero"></div><div id="t-demo"></div><div id="t-enter"></div><div class="section first"><div id="t-filters"></div><div class="agenda" id="agenda"></div></div><div id="t-feed"></div>';
-  const parts = { '#t-demo': demoBanner(), '#t-enter': toEnter(s), '#t-hero': hero(s, now), '#t-filters': filtersBar(s), '#agenda': render(s, now), '#t-feed': updates(s, now) };
+  if (!el.querySelector('#t-hero')) el.innerHTML = '<div id="t-hero"></div><div id="t-demo"></div><div class="section first"><div id="t-filters"></div><div class="agenda" id="agenda"></div></div><div id="t-feed"></div>';
+  const parts = { '#t-demo': demoBanner(), '#t-hero': hero(s, now), '#t-filters': filtersBar(s), '#agenda': render(s, now), '#t-feed': updates(s, now) };
   flip(el, () => { for (const k in parts) { const n = el.querySelector(k); if (n._html !== parts[k]) { n.innerHTML = parts[k]; n._html = parts[k]; } } });
   if (!introDone) { el.classList.add('intro'); introDone = true; setTimeout(() => el.classList.remove('intro'), 1100); }
 }
@@ -364,6 +369,8 @@ export function bindToday(el) {
       return;
     }
     if (act === 'focus' && id) { expanded = null; startFocus(id); }
+    if (act === 'notmissing' && id) { const t = store.snap.tasks.find(x => x.id === id); if (t) { t.missing = false; t.ok = true; } expanded = null; T.update(id, { ok: true }); toast('Marked as not missing'); }
+    if (act === 'unplan' && id) { expanded = null; T.update(id, { plan: '' }); toast('Back on its due date'); }
     if (act === 'tomorrow' && id) { expanded = null; T.update(id, { plan: ymd(store.now() + DAY) }); toast('Moved to tomorrow'); }
     if (act === 'open' && id) openEdit(id);
     if (act === 'folder') { const ids = b.dataset.ids.split(','); b.classList.add('pop'); setTimeout(() => T.toggleFolder(b.dataset.name, ids, !b.classList.contains('on')), 250); }

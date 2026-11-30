@@ -3,6 +3,7 @@ import { store } from '../store.js';
 // Grade math needs Classroom's own category names (the list shows friendly names in .cat).
 const raw = items => items.map(w => Object.assign({}, w, { cat: w.ccat != null ? w.ccat : w.cat }));
 import { call, ask } from '../api.js';
+import { gradesToEnter, dismissToEnter } from '../lib/toenter.js';
 import { icon } from '../icons.js';
 import { esc, monthDay, on, DAY, plural, ymd } from '../util.js';
 import { whatIf_, neededScore_, gradeClass_, PRESETS } from '../lib/grades.js';
@@ -18,7 +19,7 @@ function trend(c) {
   const d = c.pct - p; if (Math.abs(d) < 0.1) return '<span class="trend flat">no change this week</span>';
   return `<span class="trend ${d > 0 ? 'up' : 'down'}">${d > 0 ? '▲' : '▼'} ${Math.abs(d).toFixed(1)} this week</span>`;
 }
-const typeNote = c => c.type === 'standards' ? ((PRESETS[(c.config?.standards || {}).preset] || {}).name || 'Standards-based') : c.type === 'letter' ? 'Letter from teacher' : c.type === 'points' ? 'Total points' : 'Weighted categories';
+const typeNote = c => c.type === 'letter' && (c.items || []).some(w => w.score != null) ? 'From grades you added' : c.type === 'standards' ? ((PRESETS[(c.config?.standards || {}).preset] || {}).name || 'Standards-based') : c.type === 'letter' ? 'Letter from teacher' : c.type === 'points' ? 'Total points' : 'Weighted categories';
 
 export function renderGrades(el) {
   const s = store.snap; if (!s) return;
@@ -30,6 +31,7 @@ export function renderGrades(el) {
         <div class="gpa"><b>${s.gpa.current != null ? s.gpa.current.toFixed(2) : '–'}</b><span>This year GPA</span></div>
         ${s.gpa.overall != null && s.gpa.overall !== s.gpa.current ? `<div class="gpa"><b>${s.gpa.overall.toFixed(2)}</b><span>High school GPA</span></div>` : ''}
       </div>
+      ${toEnterCard(s)}
       <div class="class-list">${s.classes.map(c => {
         const k = store.cls(c.id);
         return `<button class="class-row" data-class="${esc(c.id)}" style="--c:${esc(k.color)}">
@@ -43,7 +45,31 @@ export function renderGrades(el) {
 
 export function bindGrades(el) {
   on(el, 'click', '[data-class]', (e, b) => openClass(b.dataset.class));
+  on(el, 'click', '[data-enter]', (e, b) => {
+    const t = b.dataset.title; openClass(b.dataset.enter);
+    setTimeout(() => { const i = document.querySelector('.page .add-score [name=a]'); if (i && t) { i.value = t; i.closest('form').scrollIntoView({ behavior: 'smooth', block: 'center' }); } }, 250);
+  });
+  on(el, 'click', '[data-noscore]', (e, b) => { e.preventDefault(); dismissToEnter(b.dataset.noscore); renderGrades(el); toast('Hidden. It won\'t ask about that one again.'); });
+  el.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('enter-card')) store.savePrefsQuiet({ hints: Object.assign({}, store.prefs.hints, { enterOpen: e.target.open }) }); }, true);
 }
+
+/** Grades the app can't read from Classroom. Folded up by default; open it to see every one. */
+function toEnterCard(s) {
+  const list = gradesToEnter(s); if (!list.length || store.dev) return '';
+  return `<details class="enter-card"${store.prefs.hints.enterOpen ? ' open' : ''}><summary><b>Grades to enter</b><span class="ec-n">${list.length}</span>${icon('down', 'chev')}</summary>
+    <p>These don't come through from Classroom. Add them so your grade stays right.</p>
+    ${list.map(x => { const c = store.cls(x.cls); return `<div class="ec-row" style="--c:${esc(c.color)}"><button data-enter="${esc(x.cls)}" data-title="${esc(x.kind === 'level' ? x.title : '')}"><b>${esc(c.short)}</b> ${esc(x.title)}</button><button class="ec-x" data-noscore="${esc(x.key)}" aria-label="Not graded, hide this">${icon('close')}</button></div>`; }).join('')}</details>`;
+}
+
+const STATUS = { graded: 'Graded', returned: 'Returned', turned_in: 'Turned in', missing: 'Missing', open: 'Not turned in' };
+/** One piece of Classroom work, with a way to type in the grade when Classroom doesn't show one. */
+function workRow(w, canAdd) {
+  const sc = w.score != null ? `<b>${+(+w.score).toFixed(2)} / ${w.max}</b>${w.manual ? '<small>you entered</small>' : ''}` : '';
+  return `<div class="g gw" data-w="${esc(w.id)}"><span class="g-t">${w.link ? `<a href="${esc(w.link)}" target="_blank" rel="noopener">${esc(w.title)}</a>` : esc(w.title)}
+      <small>${esc(STATUS[w.status] || '')}${w.due ? (STATUS[w.status] ? ', due ' : 'Due ') + monthDay(w.due) : ''}</small></span>
+    <span class="g-s">${sc}${canAdd && (w.score == null || w.manual) ? `<button class="btn quiet small" data-addgrade="${esc(w.id)}">${w.manual ? 'Edit' : 'Add grade'}</button>` : ''}</span></div>`;
+}
+const waiting = w => w.score == null && /turned_in|returned|graded/.test(w.status || '');
 
 // ---------------------------------------------------------------- class page
 let page = null;
@@ -113,6 +139,8 @@ function pointsBody(c) {
           <input type="range" min="0" max="${w.max}" step="${w.max > 20 ? 1 : 0.5}" value="${w.max}" aria-label="Score on ${esc(w.title)}">
           <div class="wi-res">Grade would be <b class="wi-grade">…</b>${need == null ? `. Your ${tg} target isn't reachable on this alone.` : need === 0 ? `. You stay at ${tg} or better even with a 0.` : `. You need <b>${need} / ${w.max}</b> (${Math.round(need / w.max * 100)}%) for your ${tg} target.`}</div></div>`;
       }).join('')}</div></section>` : ''}
+    ${c.items.some(w => waiting(w) || w.manual) ? `<section class="block"><h2>Turned in, no grade in Classroom</h2><p class="note">Got it back? Add the score and it counts toward your grade here.</p>
+      <div class="glist">${c.items.filter(w => waiting(w) || w.manual).map(w => workRow(w, true)).join('')}</div></section>` : ''}
     <section class="block"><h2>Every grade</h2>
       ${cats.length > 1 ? `<div class="filters in-page" role="toolbar" aria-label="Filter by category"><button class="chip" data-cat="" aria-pressed="true">All</button>${cats.map(x => `<button class="chip" data-cat="${esc(x.name)}" aria-pressed="false">${esc(x.name)} <span class="n">${x.n}</span></button>`).join('')}</div>` : ''}
       ${graded.length ? `<div class="glist">${graded.map(w => `<a class="g" data-cat="${esc(w.cat || '')}" ${w.link ? `href="${esc(w.link)}" target="_blank" rel="noopener"` : ''}>
@@ -138,16 +166,37 @@ function standardsBody(c) {
 
 function letterBody(c) {
   const list = c.items.slice().sort((a, b) => (b.due || b.created) - (a.due || a.created));
-  const st = { graded: 'Graded', returned: 'Returned', turned_in: 'Turned in', missing: 'Missing', open: 'Not turned in' };
-  const L = ['A', 'A-', 'B+', 'B', 'B-', 'C+', 'C'];
-  return `<section class="block"><h2>Your letter</h2><p class="note">This teacher gives letter grades, not points. Pick the one on your latest report or from your teacher.</p>
-      <div class="seg letter-pick">${L.map(l => `<button data-letter="${l}" aria-pressed="${c.letter === l}">${l}</button>`).join('')}</div></section>
-    <section class="block"><h2>Classroom work</h2>${list.length ? `<div class="glist">${list.map(w => `<a class="g" ${w.link ? `href="${esc(w.link)}" target="_blank" rel="noopener"` : ''}><span class="g-t">${esc(w.title)}<small>${w.due ? 'Due ' + monthDay(w.due) : 'No due date'}</small></span>
-      <span class="g-s"><b class="${w.status === 'missing' ? 'bad' : ''}">${w.score != null ? `${+w.score.toFixed(2)} / ${w.max}` : st[w.status] || ''}</b></span>${w.link ? icon('out', 'g-out') : ''}</a>`).join('')}</div>` : '<p class="empty">Nothing posted yet.</p>'}</section>`;
+  const L = ['A', 'A-', 'B+', 'B', 'B-', 'C+', 'C'], fromWork = list.some(w => w.score != null);
+  return `<section class="block"><h2>Your letter</h2>${fromWork
+      ? `<p class="note">Worked out from the grades you've added below. Pick a letter only if your teacher gave you one directly.</p>`
+      : `<p class="note">Classroom doesn't show grades for this class. Add scores to work you got back, or pick the letter your teacher gave you.</p>`}
+      <div class="seg letter-pick">${L.map(l => `<button data-letter="${l}" aria-pressed="${!fromWork && c.letter === l}">${l}</button>`).join('')}</div></section>
+    <section class="block"><h2>Classroom work</h2>${list.length ? `<div class="glist">${list.map(w => workRow(w, true)).join('')}</div>` : '<p class="empty">Nothing posted yet.</p>'}</section>`;
 }
 
 function wire(p, c) {
   p.querySelector('[data-back]').onclick = closeClass;
+  p.querySelectorAll('[data-addgrade]').forEach(b => b.onclick = () => {
+    const w = c.items.find(x => x.id === b.dataset.addgrade), box = b.closest('.g-s');
+    box.innerHTML = `<form class="ag"><input class="text-input" name="s" inputmode="decimal" placeholder="score" value="${w.manual ? w.score : ''}" aria-label="Your score">
+      <span>/</span><input class="text-input" name="m" inputmode="decimal" value="${w.max || 100}" aria-label="Out of"><button class="btn small" type="submit">Save</button></form>`;
+    const f = box.querySelector('form'); f.s.focus();
+    f.onsubmit = async e => {
+      e.preventDefault();
+      const sc = f.s.value.trim() === '' ? null : parseFloat(f.s.value), mx = parseFloat(f.m.value) || w.max || 100;
+      Object.assign(w, sc == null ? { score: null, manual: false } : { score: sc, max: mx, manual: true });
+      const cls = Object.assign({ type: c.type }, c.config, { manualLetter: c.type === 'letter' ? '' : undefined });
+      const res = gradeClass_(cls, raw(c.items), (c.rows || []).map(r => ({ assessment: r.a, date: r.d, skill: r.key, value: r.v })), ctx());
+      Object.assign(c, { pct: res.pct, letter: res.letter || c.letter });
+      p.innerHTML = classPage(c); wire(p, c); store.emit();
+      toast(sc == null ? 'Removed' : `Saved. ${c.short} is ${c.letter || '–'}${c.pct != null ? ' (' + c.pct.toFixed(1) + '%)' : ''}`);
+      try {
+        const cur = await ask('settings.get'), mine = Object.assign({}, cur.itemScores || {});
+        if (sc == null) delete mine[w.id]; else mine[w.id] = { score: sc, max: mx };
+        await call('settings.save', { patch: { itemScores: mine } });
+      } catch (err) { toast('Couldn\'t save: ' + err.message); }
+    };
+  });
   p.querySelectorAll('[data-letter]').forEach(b => b.onclick = async () => {
     const v = b.dataset.letter; c.letter = v; p.innerHTML = classPage(c); wire(p, c); store.emit();      // show it now
     try { const cur = await ask('settings.get'); await call('settings.save', { patch: { classes: cur.classes.map(x => x.id === c.id ? Object.assign({}, x, { manualLetter: v }) : x) } }); toast(`${c.short} set to ${v}`); }

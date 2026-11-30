@@ -1,7 +1,7 @@
 // Look: pick a personality, then tune it. Everything here is stored on this device.
 import { store, THEMES } from '../store.js';
 import { sheet } from '../sheet.js';
-import { on } from '../util.js';
+import { on, esc } from '../util.js';
 import { SCRIPT_URL } from '../config.js';
 import { profileHTML, bindProfile } from './profile.js';
 
@@ -21,6 +21,7 @@ function body() {
   const p = store.prefs;
   const pressed = c => `aria-pressed="${c}"`;
   return `${profileHTML()}
+    ${(store.snap && store.snap.errors || []).length ? `<div class="sync-problems"><b>Couldn't read everything last sync</b><ul>${store.snap.errors.map(e => `<li>${esc(e)}</li>`).join('')}</ul></div>` : ''}
     <h3 class="set-h">Look</h3>
     <p class="hint" style="margin:0">Each look changes layout, type and color. Then make it yours below.</p>
     <div class="field"><div class="label">Look</div><div class="theme-cards">${Object.entries(THEMES).map(([k, t]) =>
