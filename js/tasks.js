@@ -107,7 +107,7 @@ export function hideOrDelete(id) {
 export function add(o) {
   const id = 'my_local' + Date.now();
   const t = { id, source: 'custom', cls: o.cls || '', label: o.label, due: o.date ? day0(new Date(o.date + 'T00:00').getTime()) : null, time: o.time ? to12(o.time) : '',
-    mins: o.mins || 40, effort: 'Medium', folder: o.folder || '', notes: '', done: false, plan: o.plan || '', why: '', worth: null, missing: false };
+    mins: o.mins || 40, effort: 'Medium', folder: o.folder || '', notes: '', done: false, plan: o.plan || '', block: o.block || null, why: '', worth: null, missing: false };
   store.snap.tasks.unshift(t);
   if (o.plan === todayYmd()) store.snap.today.ids.push(id);
   store.emit();

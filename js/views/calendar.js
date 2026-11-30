@@ -8,7 +8,7 @@ import { icon } from '../icons.js';
 import { esc, day0, DAY, ymd, clockShort, clock, on, plural, weekday, mins } from '../util.js';
 import { load } from '../lib/workload.js';
 import { suggestTimes } from '../lib/suggest.js';
-import { openEdit } from './edit.js';
+import { openEdit, openAdd } from './edit.js';
 import * as T from '../tasks.js';
 import { toast } from '../toast.js';
 import { openClass } from './grades.js';
@@ -109,7 +109,7 @@ function dayPanel(s, now) {
     ${picking ? `<div class="plan-pick"><p class="note">Tap a task. It goes into the next free time on this day, and you can drag it from there.</p>
       <div class="chips">${unplanned.map(t => `<button class="pchip" data-pick="${esc(t.id)}" style="--c:${esc(store.cls(t.cls).color)}"><i class="dot"></i>${esc(t.label)}<small>${mins(t.mins)}</small></button>`).join('') || '<span class="note">Everything due this week is already planned.</span>'}</div></div>` : ''}
     ${planner(s, now)}
-    <p class="note pl-tip">Drag a block to move it, drag its bottom edge to change how long, tap it to edit. Swipe left or right for the next day.</p>
+    <p class="note pl-tip">Tap an empty time to add something there; it goes on your to-do list too. Drag a block to move it, drag its bottom edge to change how long. Swipe for the next day.</p>
     <div class="push"><button class="btn" data-push>${icon('sync')} Update Google Calendar</button><p class="note">Copies your planned work into a "Pelican Portal" calendar in your Google account, with a 5 minute alert.</p></div>
   </section>`;
 }
@@ -178,6 +178,11 @@ export function bindCalendar(el) {
     }
     if (b.classList.contains('cls')) { if (b.dataset.cls) { location.hash = '#grades'; setTimeout(() => openClass(b.dataset.cls), 50); } return; }
     if (b.classList.contains('pl-task')) return;
+    if (b.classList.contains('planner') && !e.target.closest('.pl-ev, .pl-due')) {     // empty time: add something new right here
+      const r = b.getBoundingClientRect(); let h = H0 + (e.clientY - r.top) / PX; h = Math.max(H0, Math.min(H1 - 0.5, Math.floor(h * 4) / 4));
+      const ms = new Date(sel + 'T00:00').getTime() + h * 36e5, d = new Date(ms);
+      openAdd({ date: sel, time: String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'), block: ms });
+    }
 
   });
   let sx = null, sy = 0;

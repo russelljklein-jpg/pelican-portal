@@ -75,7 +75,7 @@ function route_(fn, a) {
     case 'task.add': {
       const id = uid_('my');
       saveTaskState_(id, { source: a.studyFor ? 'study' : 'custom', cls: a.cls || '', label: String(a.label || '').trim(), due: parseYmd_(a.date),
-        time: to12_(a.time), folder: a.folder || '', effort: a.effort || 'Medium', mins: a.mins || '', notes: a.notes || '', studyFor: a.studyFor || '', plan: a.plan || '' });
+        time: to12_(a.time), folder: a.folder || '', effort: a.effort || 'Medium', mins: a.mins || '', notes: a.notes || '', studyFor: a.studyFor || '', plan: a.plan || '', block: a.block ? +a.block : '' });
       return { id };
     }
     case 'task.update': {

@@ -76,18 +76,20 @@ export function openAdd(defaults = {}) {
     ${form(null)}`;
   const s = sheet('Add a task', body);
   const root = s.el;
+  if (defaults.date) root.querySelector('#eDate').value = defaults.date;
+  if (defaults.time) root.querySelector('#eTime').value = defaults.time;
   if (defaults.plan) root.querySelectorAll('#ePlan button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === defaults.plan));
   root.querySelector('#qa').addEventListener('input', e => {
     const p = parseQuickAdd(e.target.value, store.snap.classes, store.now());
     root.querySelector('#eLabel').value = p.label === e.target.value.trim() && !p.found.length ? e.target.value : p.label;
     if (p.cls) root.querySelector('#eCls').value = p.cls;
-    root.querySelector('#eDate').value = p.date; root.querySelector('#eTime').value = p.time;
+    root.querySelector('#eDate').value = p.date || defaults.date || ''; root.querySelector('#eTime').value = p.time || defaults.time || '';
     if (p.folder) root.querySelector('#eFolder').value = p.folder;
     if (p.mins) root.querySelectorAll('#eMins button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === MINS.reduce((a, m) => Math.abs(m - p.mins) < Math.abs(a - p.mins) ? m : a)));
     const names = { class: 'class', date: 'day', time: 'time', mins: 'length', folder: 'folder' };
     root.querySelector('#qaHint').textContent = p.found.length ? 'Picked up: ' + p.found.map(f => names[f]).join(', ') + '. Check below and add.' : 'Class, day, time, how long, and #folder are picked up automatically.';
   });
   root.querySelector('#qa').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); root.querySelector('#taskForm').requestSubmit(); } });
-  wire(root, o => T.add(o));
+  wire(root, o => T.add(defaults.block ? Object.assign(o, { block: o.time && o.date ? new Date(o.date + 'T' + o.time).getTime() : defaults.block }) : o));
   setTimeout(() => root.querySelector('#qa').focus(), 350);
 }
