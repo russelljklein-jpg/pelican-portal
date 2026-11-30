@@ -1,0 +1,3220 @@
+{
+ "v": "2.0.0",
+ "at": 1796054100000,
+ "errors": [],
+ "profile": {
+  "name": "Russell"
+ },
+ "target": "A",
+ "scale": [
+  [
+   "A",
+   93,
+   4
+  ],
+  [
+   "A-",
+   90,
+   3.67
+  ],
+  [
+   "B+",
+   87,
+   3.33
+  ],
+  [
+   "B",
+   83,
+   3
+  ],
+  [
+   "B-",
+   80,
+   2.67
+  ],
+  [
+   "C+",
+   77,
+   2.33
+  ],
+  [
+   "C",
+   73,
+   2
+  ],
+  [
+   "C-",
+   70,
+   1.67
+  ],
+  [
+   "D",
+   60,
+   1
+  ],
+  [
+   "F",
+   0,
+   0
+  ]
+ ],
+ "terms": [],
+ "features": {
+  "radar": true,
+  "studyPlans": "ask",
+  "reminders": false,
+  "recap": false,
+  "freePeriods": false,
+  "feed": true
+ },
+ "effortMins": {
+  "Low": 15,
+  "Medium": 40,
+  "High": 90
+ },
+ "nightBudget": 180,
+ "gpa": {
+  "current": 3.904285714285714,
+  "overall": 3.9414285714285713
+ },
+ "classes": [
+  {
+   "id": "c_M",
+   "name": "Precalculus",
+   "short": "Precalc",
+   "color": "#2f7d4f",
+   "type": "weighted",
+   "link": "https://c/M",
+   "target": "",
+   "syllabus": null,
+   "config": {
+    "categories": [
+     {
+      "name": "Nightly work",
+      "weight": 0.1,
+      "match": {
+       "keywords": [
+        "nightly"
+       ]
+      }
+     },
+     {
+      "name": "Tests",
+      "weight": 0.9,
+      "match": {
+       "keywords": [
+        "test",
+        "quiz"
+       ],
+       "minPoints": 10
+      }
+     }
+    ],
+    "terms": [],
+    "standards": null
+   },
+   "pct": 96.83035714285714,
+   "letter": "A",
+   "partial": false,
+   "projected": 96.75,
+   "cats": [
+    {
+     "name": "Nightly work",
+     "weight": 0.1,
+     "earned": 13.5,
+     "possible": 14,
+     "n": 14,
+     "pct": 96.42857142857143
+    },
+    {
+     "name": "Tests",
+     "weight": 0.9,
+     "earned": 93,
+     "possible": 96,
+     "n": 3,
+     "pct": 96.875
+    }
+   ],
+   "terms": [],
+   "skills": [],
+   "rows": [],
+   "items": [
+    {
+     "id": "w1",
+     "title": "Test 1",
+     "cat": "Tests",
+     "ccat": "",
+     "counted": true,
+     "due": 1790827200000,
+     "at": null,
+     "created": 1790312400000,
+     "score": 30,
+     "max": 32,
+     "status": "graded",
+     "late": false,
+     "link": "https://classroom.google.com/x"
+    },
+    {
+     "id": "w2",
+     "title": "Test 2",
+     "cat": "Tests",
+     "ccat": "",
+     "counted": true,
+     "due": 1792555200000,
+     "at": null,
+     "created": 1792040400000,
+     "score": 32,
+     "max": 32,
+     "status": "graded",
+     "late": false,
+     "link": "https://classroom.google.com/x"
+    },
+    {
+     "id": "w3",
+     "title": "Test 3",
+     "cat": "Tests",
+     "ccat": "",
+     "counted": true,
+     "due": 1794286800000,
+     "at": null,
+     "created": 1793768400000,
+     "score": 31,
+     "max": 32,
+     "status": "graded",
+     "late": false,
+     "link": "https://classroom.google.com/x"
+    },
+    {
+     "id": "w4",
+     "title": "Nightly work 1",
+     "cat": "Nightly work",
+     "ccat": "",
+     "counted": true,
+     "due": 1793595600000,
+     "at": null,
+     "created": 1793077200000,
+     "score": 1,
+     "max": 1,
+     "status": "graded",
+     "late": false,
+     "link": "https://classroom.google.com/x"
+    },
+    {
+     "id": "w5",
+     "title": "Nightly work 2",
+     "cat": "Nightly work",
+     "ccat": "",
+     "counted": true,
+     "due": 1793768400000,
+     "at": null,
+     "created": 1793250000000,
+     "score": 1,
+     "max": 1,
+     "status": "graded",
+     "late": false,
+     "link": "https://classroom.google.com/x"
+    },
+    {
+     "id": "w6",
+     "title": "Nightly work 3",
+     "cat": "Nightly work",
+     "ccat": "",
+     "counted": true,
+     "due": 1793941200000,
+     "at": null,
+     "created": 1793422800000,
+     "score": 1,
+     "max": 1,
+     "status": "graded",
+     "late": false,
+     "link": "https://classroom.google.com/x"
+    },
+    {
+     "id": "w7",
+     "title": "Nightly work 4",
+     "cat": "Nightly work",
+     "ccat": "",
+     "counted": true,
+     "due": 1794114000000,
+     "at": null,
+     "created": 1793595600000,
+     "score": 1,
+     "max": 1,
+     "status": "graded",
+     "late": false,
+     "link": "https://classroom.google.com/x"
+    },
+    {
+     "id": "w8",
+     "title": "Nightly work 5",
+     "cat": "Nightly work",
+     "ccat": "",
+     "counted": true,
+     "due": 1794286800000,
+     "at": null,
+     "created": 1793768400000,
+     "score": 1,
+     "max": 1,
+     "status": "graded",
+     "late": false,
+     "link": "https://classroom.google.com/x"
+    },
+    {
+     "id": "w9",
+     "title": "Nightly work 6",
+     "cat": "Nightly work",
+     "ccat": "",
+     "counted": true,
+     "due": 1794459600000,
+     "at": null,
+     "created": 1793941200000,
+     "score": 1,
+     "max": 1,
+     "status": "graded",
+     "late": false,
+     "link": "https://classroom.google.com/x"
+    },
+    {
+     "id": "w10",
+     "title": "Nightly work 7",
+     "cat": "Nightly work",
+     "ccat": "",
+     "counted": true,
+     "due": 1794632400000,
+     "at": null,
+     "created": 1794114000000,
+     "score": 1,
+     "max": 1,
+     "status": "graded",
+     "late": false,
+     "link": "https://classroom.google.com/x"
+    },
+    {
+     "id": "w11",
+     "title": "Nightly work 8",
+     "cat": "Nightly work",
+     "ccat": "",
+     "counted": true,
+     "due": 1794805200000,
+     "at": null,
+     "created": 1794286800000,
+     "score": 1,
+     "max": 1,
+     "status": "graded",
+     "late": false,
+     "link": "https://classroom.google.com/x"
+    },
+    {
+     "id": "w12",
+     "title": "Nightly work 9",
+     "cat": "Nightly work",
+     "ccat": "",
+     "counted": true,
+     "due": 1794978000000,
+     "at": null,
+     "created": 1794459600000,
+     "score": 1,
+     "max": 1,
+     "status": "graded",
+     "late": false,
+     "link": "https://classroom.google.com/x"
+    },
+    {
+     "id": "w13",
+     "title": "Nightly work 10",
+     "cat": "Nightly work",
+     "ccat": "",
+     "counted": true,
+     "due": 1795150800000,
+     "at": null,
+     "created": 1794632400000,
+     "score": 0.5,
+     "max": 1,
+     "status": "graded",
+     "late": false,
+     "link": "https://classroom.google.com/x"
+    },
+    {
+     "id": "w14",
+     "title": "Nightly work 11",
+     "cat": "Nightly work",
+     "ccat": "",
+     "counted": true,
+     "due": 1795323600000,
+     "at": null,
+     "created": 1794805200000,
+     "score": 1,
+     "max": 1,
+     "status": "graded",
+     "late": false,
+     "link": "https://classroom.google.com/x"
+    },
+    {
+     "id": "w15",
+     "title": "Nightly work 12",
+     "cat": "Nightly work",
+     "ccat": "",
+     "counted": true,
+     "due": 1795496400000,
+     "at": null,
+     "created": 1794978000000,
+     "score": 1,
+     "max": 1,
+     "status": "graded",
+     "late": false,
+     "link": "https://classroom.google.com/x"
+    },
+    {
+     "id": "w16",
+     "title": "Nightly work 13",
+     "cat": "Nightly work",
+     "ccat": "",
+     "counted": true,
+     "due": 1795669200000,
+     "at": null,
+     "created": 1795150800000,
+     "score": 1,
+     "max": 1,
+     "status": "graded",
+     "late": false,
+     "link": "https://classroom.google.com/x"
+    },
+    {
+     "id": "w17",
+     "title": "Nightly work 14",
+     "cat": "Nightly work",
+     "ccat": "",
+     "counted": true,
+     "due": 1795842000000,
+     "at": null,
+     "created": 1795323600000,
+     "score": 1,
+     "max": 1,
+     "status": "graded",
+     "late": false,
+     "link": "https://classroom.google.com/x"
+    },
+    {
+     "id": "w18",
+     "title": "Unit 4 Test",
+     "cat": "Tests",
+     "ccat": "",
+     "counted": true,
+     "due": 1796187600000,
+     "at": 1796216400000,
+     "created": 1795698000000,
+     "score": null,
+     "max": 32,
+     "status": "open",
+     "late": false,
+     "link": "https://classroom.google.com/x"
+    },
+    {
+     "id": "w19",
+     "title": "Nightly work 15",
+     "cat": "Nightly work",
+     "ccat": "",
+     "counted": true,
+     "due": 1796101200000,
+     "at": 1796130000000,
+     "created": 1795611600000,
+     "score": null,
+     "max": 1,
+     "status": "open",
+     "late": false,
+     "link": "https://classroom.google.com/x"
+    },
+    {
+     "id": "w20",
+     "title": "Nightly work 13b",
+     "cat": "Nightly work",
+     "ccat": "",
+     "counted": true,
+     "due": 1795842000000,
+     "at": null,
+     "created": 1795323600000,
+     "score": null,
+     "max": 1,
+     "status": "missing",
+     "late": false,
+     "link": "https://classroom.google.com/x"
+    }
+   ]
+  },
+  {
+   "id": "c_H",
+   "name": "NYC History",
+   "short": "History",
+   "color": "#2b4f9e",
+   "type": "weighted",
+   "link": "https://c/H",
+   "target": "",
+   "syllabus": null,
+   "config": {
+    "categories": [
+     {
+      "name": "Engagement",
+      "weight": 0.1,
+      "match": {
+       "classroomCategory": "Level 1"
+      }
+     },
+     {
+      "name": "Formative",
+      "weight": 0.3,
+      "match": {
+       "classroomCategory": "Level 2"
+      }
+     },
+     {
+      "name": "Summative",
+      "weight": 0.6,
+      "match": {
+       "classroomCategory": "Level 3"
+      }
+     }
+    ],
+    "terms": [],
+    "standards": null
+   },
+   "pct": 92.9,
+   "letter": "A",
+   "partial": false,
+   "projected": 92.9,
+   "cats": [
+    {
+     "name": "Engagement",
+     "weight": 0.1,
+     "earned": 19,
+     "possible": 20,
+     "n": 2,
+     "pct": 95
+    },
+    {
+     "name": "Formative",
+     "weight": 0.3,
+     "earned": 18,
+     "possible": 20,
+     "n": 1,
+     "pct": 90
+    },
+    {
+     "name": "Summative",
+     "weight": 0.6,
+     "earned": 47,
+     "possible": 50,
+     "n": 1,
+     "pct": 94
+    }
+   ],
+   "terms": [],
+   "skills": [],
+   "rows": [],
+   "items": [
+    {
+     "id": "w21",
+     "title": "Reading check: Riis",
+     "cat": "Engagement",
+     "ccat": "Level 1",
+     "counted": true,
+     "due": 1794286800000,
+     "at": null,
+     "created": 1793768400000,
+     "score": 10,
+     "max": 10,
+     "status": "graded",
+     "late": false,
+     "link": "https://classroom.google.com/x"
+    },
+    {
+     "id": "w22",
+     "title": "Five Points source analysis",
+     "cat": "Formative",
+     "ccat": "Level 2",
+     "counted": true,
+     "due": 1794718800000,
+     "at": null,
+     "created": 1794200400000,
+     "score": 18,
+     "max": 20,
+     "status": "graded",
+     "late": false,
+     "link": "https://classroom.google.com/x"
+    },
+    {
+     "id": "w23",
+     "title": "Tenement memo",
+     "cat": "Summative",
+     "ccat": "Level 3",
+     "counted": true,
+     "due": 1795323600000,
+     "at": null,
+     "created": 1794805200000,
+     "score": 47,
+     "max": 50,
+     "status": "graded",
+     "late": false,
+     "link": "https://classroom.google.com/x"
+    },
+    {
+     "id": "w24",
+     "title": "Reading check: Gilded Age",
+     "cat": "Engagement",
+     "ccat": "Level 1",
+     "counted": true,
+     "due": 1795669200000,
+     "at": null,
+     "created": 1795150800000,
+     "score": 9,
+     "max": 10,
+     "status": "graded",
+     "late": false,
+     "link": "https://classroom.google.com/x"
+    },
+    {
+     "id": "w25",
+     "title": "Walking tour reflection",
+     "cat": "Formative",
+     "ccat": "Level 2",
+     "counted": true,
+     "due": 1796101200000,
+     "at": null,
+     "created": 1795582800000,
+     "score": null,
+     "max": 20,
+     "status": "open",
+     "late": false,
+     "link": "https://classroom.google.com/x"
+    },
+    {
+     "id": "w26",
+     "title": "Progressive Era DBQ",
+     "cat": "Summative",
+     "ccat": "Level 3",
+     "counted": true,
+     "due": 1796706000000,
+     "at": null,
+     "created": 1796187600000,
+     "score": null,
+     "max": 100,
+     "status": "open",
+     "late": false,
+     "link": "https://classroom.google.com/x"
+    }
+   ]
+  },
+  {
+   "id": "c_S",
+   "name": "Spanish Lit",
+   "short": "Spanish",
+   "color": "#a8780a",
+   "type": "standards",
+   "link": "https://c/S",
+   "target": "",
+   "syllabus": null,
+   "config": {
+    "categories": [],
+    "terms": [
+     {
+      "name": "Q1",
+      "start": "2026-09-01",
+      "end": "2026-11-06",
+      "weight": 0.45
+     },
+     {
+      "name": "Q2",
+      "start": "2026-11-07",
+      "end": "2027-01-24",
+      "weight": 0.55
+     }
+    ],
+    "standards": {
+     "preset": "packer-spanish"
+    }
+   },
+   "pct": 92.55000000000001,
+   "letter": "A",
+   "partial": false,
+   "projected": null,
+   "cats": [],
+   "terms": [
+    {
+     "name": "Q1",
+     "pct": 92
+    },
+    {
+     "name": "Q2",
+     "pct": 93
+    }
+   ],
+   "skills": [
+    {
+     "name": "Listening",
+     "value": 93,
+     "n": 2,
+     "latest": "Meeting"
+    },
+    {
+     "name": "Writing",
+     "value": 93,
+     "n": 2,
+     "latest": "Exceeding"
+    },
+    {
+     "name": "Speaking",
+     "value": 96,
+     "n": 1,
+     "latest": "Exceeding"
+    },
+    {
+     "name": "Reading",
+     "value": 86,
+     "n": 1,
+     "latest": "Meeting/Approaches"
+    }
+   ],
+   "rows": [
+    {
+     "a": "Listening test",
+     "d": 1789966800000,
+     "key": "Listening",
+     "skill": "Listening",
+     "v": "Exceeding",
+     "pct": 96
+    },
+    {
+     "a": "Writing test",
+     "d": 1790658000000,
+     "key": "Writing",
+     "skill": "Writing",
+     "v": "Meeting",
+     "pct": 90
+    },
+    {
+     "a": "Speaking test",
+     "d": 1791262800000,
+     "key": "Speaking",
+     "skill": "Speaking",
+     "v": "Exceeding",
+     "pct": 96
+    },
+    {
+     "a": "Reading test",
+     "d": 1792558800000,
+     "key": "Reading",
+     "skill": "Reading",
+     "v": "Meeting/Approaches",
+     "pct": 86
+    },
+    {
+     "a": "Listening test 2",
+     "d": 1794459600000,
+     "key": "Listening",
+     "skill": "Listening",
+     "v": "Meeting",
+     "pct": 90
+    },
+    {
+     "a": "Writing test 2",
+     "d": 1795237200000,
+     "key": "Writing",
+     "skill": "Writing",
+     "v": "Exceeding",
+     "pct": 96
+    }
+   ],
+   "items": [
+    {
+     "id": "w27",
+     "title": "Anuncio: Evaluación de escritura",
+     "cat": null,
+     "ccat": "",
+     "counted": false,
+     "due": 1796274000000,
+     "at": null,
+     "created": 1795755600000,
+     "score": null,
+     "max": 0,
+     "status": "open",
+     "late": false,
+     "link": "https://classroom.google.com/x"
+    },
+    {
+     "id": "w28",
+     "title": "Lectura: capítulo 5 preguntas",
+     "cat": null,
+     "ccat": "",
+     "counted": false,
+     "due": 1796101200000,
+     "at": 1796187540000,
+     "created": 1795669140000,
+     "score": null,
+     "max": 0,
+     "status": "open",
+     "late": false,
+     "link": "https://classroom.google.com/x"
+    }
+   ]
+  },
+  {
+   "id": "c_B",
+   "name": "Biology",
+   "short": "Bio",
+   "color": "#b3253b",
+   "type": "standards",
+   "link": "https://c/B",
+   "target": "A-",
+   "syllabus": null,
+   "config": {
+    "categories": [],
+    "terms": [],
+    "standards": {
+     "preset": "packer-bio"
+    }
+   },
+   "pct": 88.5,
+   "letter": "B+",
+   "partial": false,
+   "projected": null,
+   "cats": [],
+   "terms": [],
+   "skills": [
+    {
+     "name": "Collaboration",
+     "value": 3,
+     "n": 1,
+     "latest": 3
+    },
+    {
+     "name": "Problem Solving",
+     "value": 2,
+     "n": 3,
+     "latest": 2
+    },
+    {
+     "name": "Investigation",
+     "value": 4,
+     "n": 2,
+     "latest": 4
+    },
+    {
+     "name": "Data Analysis",
+     "value": 3,
+     "n": 2,
+     "latest": 3
+    }
+   ],
+   "rows": [
+    {
+     "a": "Lab: Classifying cells",
+     "d": 1794286800000,
+     "key": "1.1",
+     "skill": "Collaboration",
+     "v": 3,
+     "pct": 90
+    },
+    {
+     "a": "Lab: Classifying cells",
+     "d": 1794286800000,
+     "key": "3.1",
+     "skill": "Investigation",
+     "v": 4,
+     "pct": 97
+    },
+    {
+     "a": "Learning check 3",
+     "d": 1794718800000,
+     "key": "2.1",
+     "skill": "Problem Solving",
+     "v": 2,
+     "pct": 80
+    },
+    {
+     "a": "Learning check 3",
+     "d": 1794718800000,
+     "key": "2.2",
+     "skill": "Problem Solving",
+     "v": 3,
+     "pct": 90
+    },
+    {
+     "a": "Planning for microscope lab",
+     "d": 1794978000000,
+     "key": "3.2",
+     "skill": "Investigation",
+     "v": 4,
+     "pct": 97
+    },
+    {
+     "a": "Learning check 4",
+     "d": 1795323600000,
+     "key": "4.1",
+     "skill": "Data Analysis",
+     "v": 3,
+     "pct": 90
+    },
+    {
+     "a": "Learning check 4",
+     "d": 1795323600000,
+     "key": "2.3",
+     "skill": "Problem Solving",
+     "v": 2,
+     "pct": 80
+    },
+    {
+     "a": "Data lab",
+     "d": 1795755600000,
+     "key": "4.2",
+     "skill": "Data Analysis",
+     "v": 3,
+     "pct": 90
+    }
+   ],
+   "items": [
+    {
+     "id": "w29",
+     "title": "Learning Check (Cycle 7): Group Presentations, 1.1",
+     "cat": null,
+     "ccat": "",
+     "counted": false,
+     "due": 1796101200000,
+     "at": 1796130000000,
+     "created": 1795611600000,
+     "score": null,
+     "max": 0,
+     "status": "open",
+     "late": false,
+     "link": "https://classroom.google.com/x"
+    },
+    {
+     "id": "w30",
+     "title": "Classification Project (2.1, 4.2)",
+     "cat": null,
+     "ccat": "",
+     "counted": false,
+     "due": 1796360400000,
+     "at": null,
+     "created": 1795842000000,
+     "score": null,
+     "max": 0,
+     "status": "open",
+     "late": false,
+     "link": "https://classroom.google.com/x"
+    },
+    {
+     "id": "w31",
+     "title": "Microscope lab write-up",
+     "cat": null,
+     "ccat": "",
+     "counted": false,
+     "due": 1795928400000,
+     "at": null,
+     "created": 1795410000000,
+     "score": null,
+     "max": 0,
+     "status": "turned_in",
+     "late": false,
+     "link": "https://classroom.google.com/x"
+    }
+   ]
+  },
+  {
+   "id": "c_I",
+   "name": "Science Research",
+   "short": "ISR",
+   "color": "#c56a1d",
+   "type": "weighted",
+   "link": "https://c/I",
+   "target": "",
+   "syllabus": null,
+   "config": {
+    "categories": [
+     {
+      "name": "Summer / Symposium",
+      "weight": 0.2,
+      "match": {
+       "classroomCategory": "Summer"
+      }
+     },
+     {
+      "name": "1:1 meetings",
+      "weight": 0.4,
+      "match": {
+       "classroomCategory": "1:1"
+      }
+     },
+     {
+      "name": "Major",
+      "weight": 0.28,
+      "match": {
+       "classroomCategory": "Major"
+      }
+     },
+     {
+      "name": "Minor",
+      "weight": 0.12,
+      "match": {
+       "classroomCategory": "Minor"
+      }
+     }
+    ],
+    "terms": [],
+    "standards": null
+   },
+   "pct": 96.91176470588235,
+   "letter": "A",
+   "partial": false,
+   "projected": 96.91176470588235,
+   "cats": [
+    {
+     "name": "Summer / Symposium",
+     "weight": 0.2,
+     "earned": 0,
+     "possible": 0,
+     "n": 0,
+     "pct": null
+    },
+    {
+     "name": "1:1 meetings",
+     "weight": 0.4,
+     "earned": 10,
+     "possible": 10,
+     "n": 1,
+     "pct": 100
+    },
+    {
+     "name": "Major",
+     "weight": 0.28,
+     "earned": 37,
+     "possible": 40,
+     "n": 1,
+     "pct": 92.5
+    },
+    {
+     "name": "Minor",
+     "weight": 0.12,
+     "earned": 0,
+     "possible": 0,
+     "n": 0,
+     "pct": null
+    }
+   ],
+   "terms": [],
+   "skills": [],
+   "rows": [],
+   "items": [
+    {
+     "id": "w32",
+     "title": "1:1 meeting notes",
+     "cat": "1:1 meetings",
+     "ccat": "1:1 meetings",
+     "counted": true,
+     "due": 1795150800000,
+     "at": null,
+     "created": 1794632400000,
+     "score": 10,
+     "max": 10,
+     "status": "graded",
+     "late": false,
+     "link": "https://classroom.google.com/x"
+    },
+    {
+     "id": "w33",
+     "title": "Literature review draft",
+     "cat": "Major",
+     "ccat": "Major Assignments",
+     "counted": true,
+     "due": 1794978000000,
+     "at": null,
+     "created": 1794459600000,
+     "score": 37,
+     "max": 40,
+     "status": "graded",
+     "late": false,
+     "link": "https://classroom.google.com/x"
+    },
+    {
+     "id": "w34",
+     "title": "Methods outline",
+     "cat": "Major",
+     "ccat": "Major Assignments",
+     "counted": true,
+     "due": 1796446800000,
+     "at": null,
+     "created": 1795928400000,
+     "score": null,
+     "max": 20,
+     "status": "open",
+     "late": false,
+     "link": "https://classroom.google.com/x"
+    },
+    {
+     "id": "w35",
+     "title": "Weekly log",
+     "cat": "Minor",
+     "ccat": "Minor Assignments",
+     "counted": true,
+     "due": 1796274000000,
+     "at": null,
+     "created": 1795755600000,
+     "score": null,
+     "max": 5,
+     "status": "open",
+     "late": false,
+     "link": "https://classroom.google.com/x"
+    }
+   ]
+  },
+  {
+   "id": "c_E",
+   "name": "English",
+   "short": "English",
+   "color": "#6b3fa0",
+   "type": "letter",
+   "link": "https://c/E",
+   "target": "",
+   "syllabus": null,
+   "config": {
+    "categories": [],
+    "terms": [],
+    "standards": null
+   },
+   "pct": null,
+   "letter": "A",
+   "partial": false,
+   "projected": null,
+   "cats": [],
+   "terms": [],
+   "skills": [],
+   "rows": [],
+   "items": [
+    {
+     "id": "w36",
+     "title": "Personal essay draft",
+     "cat": null,
+     "ccat": "",
+     "counted": false,
+     "due": 1796187600000,
+     "at": null,
+     "created": 1795669200000,
+     "score": null,
+     "max": 20,
+     "status": "open",
+     "late": false,
+     "link": "https://classroom.google.com/x"
+    },
+    {
+     "id": "w37",
+     "title": "Read chapters 10-12",
+     "cat": null,
+     "ccat": "",
+     "counted": false,
+     "due": 1795755600000,
+     "at": null,
+     "created": 1795237200000,
+     "score": null,
+     "max": 0,
+     "status": "turned_in",
+     "late": false,
+     "link": "https://classroom.google.com/x"
+    }
+   ]
+  },
+  {
+   "id": "c_V",
+   "name": "Digital Video",
+   "short": "Video",
+   "color": "#008f9e",
+   "type": "letter",
+   "link": "https://c/V",
+   "target": "",
+   "syllabus": null,
+   "config": {
+    "categories": [],
+    "terms": [],
+    "standards": null
+   },
+   "pct": null,
+   "letter": "A",
+   "partial": false,
+   "projected": null,
+   "cats": [],
+   "terms": [],
+   "skills": [],
+   "rows": [],
+   "items": [
+    {
+     "id": "w38",
+     "title": "Language of the Image movie",
+     "cat": null,
+     "ccat": "",
+     "counted": false,
+     "due": 1796533200000,
+     "at": null,
+     "created": 1796014800000,
+     "score": null,
+     "max": 100,
+     "status": "open",
+     "late": false,
+     "link": "https://classroom.google.com/x"
+    }
+   ]
+  }
+ ],
+ "tasks": [
+  {
+   "id": "cw_w20",
+   "source": "classroom",
+   "ref": "w20",
+   "cls": "c_M",
+   "label": "Nightly work 13b",
+   "due": 1795842000000,
+   "at": null,
+   "time": "",
+   "worth": 0.00625,
+   "effort": "Low",
+   "link": "https://classroom.google.com/x",
+   "turnedIn": false,
+   "missing": true,
+   "test": false,
+   "notes": "",
+   "folder": "",
+   "done": false,
+   "plan": "",
+   "order": null,
+   "block": null,
+   "doneAt": null,
+   "mins": 15,
+   "estimated": true,
+   "score": 102,
+   "why": "Missing since Nov 28"
+  },
+  {
+   "id": "cw_w18",
+   "source": "classroom",
+   "ref": "w18",
+   "cls": "c_M",
+   "label": "Unit 4 Test",
+   "due": 1796187600000,
+   "at": 1796216400000,
+   "time": "8:00 AM",
+   "worth": 0.225,
+   "effort": "High",
+   "link": "https://classroom.google.com/x",
+   "turnedIn": false,
+   "missing": false,
+   "test": true,
+   "notes": "",
+   "folder": "",
+   "done": false,
+   "plan": "",
+   "order": null,
+   "block": null,
+   "doneAt": null,
+   "mins": 90,
+   "estimated": true,
+   "score": 85,
+   "why": "Due Wednesday, Precalc meets tomorrow, 22.5% of grade"
+  },
+  {
+   "id": "cw_w25",
+   "source": "classroom",
+   "ref": "w25",
+   "cls": "c_H",
+   "label": "Walking tour reflection",
+   "due": 1796101200000,
+   "at": null,
+   "time": "",
+   "worth": 0.15,
+   "effort": "High",
+   "link": "https://classroom.google.com/x",
+   "turnedIn": false,
+   "missing": false,
+   "test": false,
+   "notes": "",
+   "folder": "",
+   "done": false,
+   "plan": "",
+   "order": null,
+   "block": 1796072400000,
+   "doneAt": null,
+   "mins": 110,
+   "estimated": true,
+   "score": 80,
+   "why": "Due tomorrow, 15% of grade"
+  },
+  {
+   "id": "cw_w29",
+   "source": "classroom",
+   "ref": "w29",
+   "cls": "c_B",
+   "label": "Learning Check (Cycle 7): Group Presentations, 1.1",
+   "due": 1796101200000,
+   "at": 1796130000000,
+   "time": "8:00 AM",
+   "worth": null,
+   "effort": "Medium",
+   "link": "https://classroom.google.com/x",
+   "turnedIn": false,
+   "missing": false,
+   "test": true,
+   "notes": "",
+   "folder": "Bio cycle 7",
+   "done": false,
+   "plan": "",
+   "order": null,
+   "block": null,
+   "doneAt": null,
+   "mins": 35,
+   "estimated": true,
+   "score": 65,
+   "why": "Due tomorrow 8:00 AM"
+  },
+  {
+   "id": "cw_w35",
+   "source": "classroom",
+   "ref": "w35",
+   "cls": "c_I",
+   "label": "Weekly log",
+   "due": 1796274000000,
+   "at": null,
+   "time": "",
+   "worth": 0.12,
+   "effort": "High",
+   "link": "https://classroom.google.com/x",
+   "turnedIn": false,
+   "missing": false,
+   "test": false,
+   "notes": "",
+   "folder": "",
+   "done": false,
+   "plan": "",
+   "order": null,
+   "block": null,
+   "doneAt": null,
+   "mins": 90,
+   "estimated": true,
+   "score": 59,
+   "why": "Due Thursday, 12% of grade"
+  },
+  {
+   "id": "cw_w19",
+   "source": "classroom",
+   "ref": "w19",
+   "cls": "c_M",
+   "label": "Nightly work 15",
+   "due": 1796101200000,
+   "at": 1796130000000,
+   "time": "8:00 AM",
+   "worth": 0.00625,
+   "effort": "Low",
+   "link": "https://classroom.google.com/x",
+   "turnedIn": false,
+   "missing": false,
+   "test": false,
+   "notes": "",
+   "folder": "Precalc HW",
+   "done": false,
+   "plan": "",
+   "order": null,
+   "block": 1796085000000,
+   "doneAt": null,
+   "mins": 15,
+   "estimated": true,
+   "score": 57,
+   "why": "Due tomorrow 8:00 AM"
+  },
+  {
+   "id": "cw_w28",
+   "source": "classroom",
+   "ref": "w28",
+   "cls": "c_S",
+   "label": "Lectura: capítulo 5 preguntas",
+   "due": 1796101200000,
+   "at": 1796187540000,
+   "time": "11:59 PM",
+   "worth": null,
+   "effort": "Medium",
+   "link": "https://classroom.google.com/x",
+   "turnedIn": false,
+   "missing": false,
+   "test": false,
+   "notes": "",
+   "folder": "",
+   "done": false,
+   "plan": "",
+   "order": null,
+   "block": null,
+   "doneAt": null,
+   "mins": 40,
+   "estimated": true,
+   "score": 55,
+   "why": "Due tomorrow 11:59 PM"
+  },
+  {
+   "id": "cw_w34",
+   "source": "classroom",
+   "ref": "w34",
+   "cls": "c_I",
+   "label": "Methods outline",
+   "due": 1796446800000,
+   "at": null,
+   "time": "",
+   "worth": 0.09333333333333334,
+   "effort": "High",
+   "link": "https://classroom.google.com/x",
+   "turnedIn": false,
+   "missing": false,
+   "test": false,
+   "notes": "",
+   "folder": "",
+   "done": false,
+   "plan": "",
+   "order": null,
+   "block": null,
+   "doneAt": null,
+   "mins": 90,
+   "estimated": true,
+   "score": 49,
+   "why": "Due Saturday, 9.3% of grade"
+  },
+  {
+   "id": "cw_w36",
+   "source": "classroom",
+   "ref": "w36",
+   "cls": "c_E",
+   "label": "Personal essay draft",
+   "due": 1796187600000,
+   "at": null,
+   "time": "",
+   "worth": null,
+   "effort": "Medium",
+   "link": "https://classroom.google.com/x",
+   "turnedIn": false,
+   "missing": false,
+   "test": false,
+   "notes": "",
+   "folder": "",
+   "done": false,
+   "plan": "",
+   "order": null,
+   "block": null,
+   "doneAt": null,
+   "mins": 40,
+   "estimated": true,
+   "score": 44,
+   "why": "Due Wednesday, English meets tomorrow"
+  },
+  {
+   "id": "cw_w27",
+   "source": "classroom",
+   "ref": "w27",
+   "cls": "c_S",
+   "label": "Evaluación de escritura",
+   "due": 1796274000000,
+   "at": null,
+   "time": "",
+   "worth": null,
+   "effort": "Medium",
+   "link": "https://classroom.google.com/x",
+   "turnedIn": false,
+   "missing": false,
+   "test": true,
+   "notes": "",
+   "folder": "",
+   "done": false,
+   "plan": "",
+   "order": null,
+   "block": null,
+   "doneAt": null,
+   "mins": 40,
+   "estimated": true,
+   "score": 38,
+   "why": "Due Thursday"
+  },
+  {
+   "id": "cw_w30",
+   "source": "classroom",
+   "ref": "w30",
+   "cls": "c_B",
+   "label": "Classification Project (2.1, 4.2)",
+   "due": 1796360400000,
+   "at": null,
+   "time": "",
+   "worth": null,
+   "effort": "Medium",
+   "link": "https://classroom.google.com/x",
+   "turnedIn": false,
+   "missing": false,
+   "test": false,
+   "notes": "",
+   "folder": "Bio cycle 7",
+   "done": false,
+   "plan": "",
+   "order": null,
+   "block": null,
+   "doneAt": null,
+   "mins": 35,
+   "estimated": true,
+   "score": 36,
+   "why": "Due Friday, Bio meets tomorrow"
+  },
+  {
+   "id": "cw_w26",
+   "source": "classroom",
+   "ref": "w26",
+   "cls": "c_H",
+   "label": "Progressive Era DBQ",
+   "due": 1796706000000,
+   "at": null,
+   "time": "",
+   "worth": 0.39999999999999997,
+   "effort": "High",
+   "link": "https://classroom.google.com/x",
+   "turnedIn": false,
+   "missing": false,
+   "test": false,
+   "notes": "",
+   "folder": "",
+   "done": false,
+   "plan": "",
+   "order": null,
+   "block": null,
+   "doneAt": null,
+   "mins": 110,
+   "estimated": true,
+   "score": 35,
+   "why": "40% of grade"
+  },
+  {
+   "id": "cw_w38",
+   "source": "classroom",
+   "ref": "w38",
+   "cls": "c_V",
+   "label": "Language of the Image movie",
+   "due": 1796533200000,
+   "at": null,
+   "time": "",
+   "worth": null,
+   "effort": "Medium",
+   "link": "https://classroom.google.com/x",
+   "turnedIn": false,
+   "missing": false,
+   "test": false,
+   "notes": "",
+   "folder": "",
+   "done": false,
+   "plan": "",
+   "order": null,
+   "block": null,
+   "doneAt": null,
+   "mins": 40,
+   "estimated": true,
+   "score": 28,
+   "why": "Due Sunday, Video meets tomorrow"
+  },
+  {
+   "id": "cw_w11",
+   "source": "classroom",
+   "ref": "w11",
+   "cls": "c_M",
+   "label": "Nightly work 8",
+   "due": 1794805200000,
+   "at": null,
+   "time": "",
+   "worth": 0.00625,
+   "effort": "Low",
+   "link": "https://classroom.google.com/x",
+   "turnedIn": true,
+   "missing": false,
+   "test": false,
+   "notes": "",
+   "folder": "",
+   "done": true,
+   "plan": "",
+   "order": null,
+   "block": null,
+   "doneAt": null,
+   "mins": 15,
+   "estimated": true
+  },
+  {
+   "id": "cw_w12",
+   "source": "classroom",
+   "ref": "w12",
+   "cls": "c_M",
+   "label": "Nightly work 9",
+   "due": 1794978000000,
+   "at": null,
+   "time": "",
+   "worth": 0.00625,
+   "effort": "Low",
+   "link": "https://classroom.google.com/x",
+   "turnedIn": true,
+   "missing": false,
+   "test": false,
+   "notes": "",
+   "folder": "",
+   "done": true,
+   "plan": "",
+   "order": null,
+   "block": null,
+   "doneAt": null,
+   "mins": 15,
+   "estimated": true
+  },
+  {
+   "id": "cw_w13",
+   "source": "classroom",
+   "ref": "w13",
+   "cls": "c_M",
+   "label": "Nightly work 10",
+   "due": 1795150800000,
+   "at": null,
+   "time": "",
+   "worth": 0.00625,
+   "effort": "Low",
+   "link": "https://classroom.google.com/x",
+   "turnedIn": true,
+   "missing": false,
+   "test": false,
+   "notes": "",
+   "folder": "",
+   "done": true,
+   "plan": "",
+   "order": null,
+   "block": null,
+   "doneAt": null,
+   "mins": 15,
+   "estimated": true
+  },
+  {
+   "id": "cw_w14",
+   "source": "classroom",
+   "ref": "w14",
+   "cls": "c_M",
+   "label": "Nightly work 11",
+   "due": 1795323600000,
+   "at": null,
+   "time": "",
+   "worth": 0.00625,
+   "effort": "Low",
+   "link": "https://classroom.google.com/x",
+   "turnedIn": true,
+   "missing": false,
+   "test": false,
+   "notes": "",
+   "folder": "",
+   "done": true,
+   "plan": "",
+   "order": null,
+   "block": null,
+   "doneAt": null,
+   "mins": 15,
+   "estimated": true
+  },
+  {
+   "id": "cw_w15",
+   "source": "classroom",
+   "ref": "w15",
+   "cls": "c_M",
+   "label": "Nightly work 12",
+   "due": 1795496400000,
+   "at": null,
+   "time": "",
+   "worth": 0.00625,
+   "effort": "Low",
+   "link": "https://classroom.google.com/x",
+   "turnedIn": true,
+   "missing": false,
+   "test": false,
+   "notes": "",
+   "folder": "",
+   "done": true,
+   "plan": "",
+   "order": null,
+   "block": null,
+   "doneAt": null,
+   "mins": 15,
+   "estimated": true
+  },
+  {
+   "id": "cw_w16",
+   "source": "classroom",
+   "ref": "w16",
+   "cls": "c_M",
+   "label": "Nightly work 13",
+   "due": 1795669200000,
+   "at": null,
+   "time": "",
+   "worth": 0.00625,
+   "effort": "Low",
+   "link": "https://classroom.google.com/x",
+   "turnedIn": true,
+   "missing": false,
+   "test": false,
+   "notes": "",
+   "folder": "",
+   "done": true,
+   "plan": "",
+   "order": null,
+   "block": null,
+   "doneAt": null,
+   "mins": 15,
+   "estimated": true
+  },
+  {
+   "id": "cw_w17",
+   "source": "classroom",
+   "ref": "w17",
+   "cls": "c_M",
+   "label": "Nightly work 14",
+   "due": 1795842000000,
+   "at": null,
+   "time": "",
+   "worth": 0.00625,
+   "effort": "Low",
+   "link": "https://classroom.google.com/x",
+   "turnedIn": true,
+   "missing": false,
+   "test": false,
+   "notes": "",
+   "folder": "",
+   "done": true,
+   "plan": "",
+   "order": null,
+   "block": null,
+   "doneAt": null,
+   "mins": 15,
+   "estimated": true
+  },
+  {
+   "id": "cw_w23",
+   "source": "classroom",
+   "ref": "w23",
+   "cls": "c_H",
+   "label": "Tenement memo",
+   "due": 1795323600000,
+   "at": null,
+   "time": "",
+   "worth": 0.19999999999999998,
+   "effort": "High",
+   "link": "https://classroom.google.com/x",
+   "turnedIn": true,
+   "missing": false,
+   "test": false,
+   "notes": "",
+   "folder": "",
+   "done": true,
+   "plan": "",
+   "order": null,
+   "block": null,
+   "doneAt": null,
+   "mins": 110,
+   "estimated": true
+  },
+  {
+   "id": "cw_w24",
+   "source": "classroom",
+   "ref": "w24",
+   "cls": "c_H",
+   "label": "Reading check: Gilded Age",
+   "due": 1795669200000,
+   "at": null,
+   "time": "",
+   "worth": 0.05,
+   "effort": "High",
+   "link": "https://classroom.google.com/x",
+   "turnedIn": true,
+   "missing": false,
+   "test": false,
+   "notes": "",
+   "folder": "",
+   "done": true,
+   "plan": "",
+   "order": null,
+   "block": null,
+   "doneAt": null,
+   "mins": 110,
+   "estimated": true
+  },
+  {
+   "id": "cw_w31",
+   "source": "classroom",
+   "ref": "w31",
+   "cls": "c_B",
+   "label": "Microscope lab write-up",
+   "due": 1795928400000,
+   "at": null,
+   "time": "",
+   "worth": null,
+   "effort": "Medium",
+   "link": "https://classroom.google.com/x",
+   "turnedIn": true,
+   "missing": false,
+   "test": false,
+   "notes": "",
+   "folder": "Bio cycle 7",
+   "done": true,
+   "plan": "",
+   "order": null,
+   "block": null,
+   "doneAt": null,
+   "mins": 35,
+   "estimated": true
+  },
+  {
+   "id": "cw_w32",
+   "source": "classroom",
+   "ref": "w32",
+   "cls": "c_I",
+   "label": "1:1 meeting notes",
+   "due": 1795150800000,
+   "at": null,
+   "time": "",
+   "worth": 0.4,
+   "effort": "High",
+   "link": "https://classroom.google.com/x",
+   "turnedIn": true,
+   "missing": false,
+   "test": false,
+   "notes": "",
+   "folder": "",
+   "done": true,
+   "plan": "",
+   "order": null,
+   "block": null,
+   "doneAt": null,
+   "mins": 90,
+   "estimated": true
+  },
+  {
+   "id": "cw_w33",
+   "source": "classroom",
+   "ref": "w33",
+   "cls": "c_I",
+   "label": "Literature review draft",
+   "due": 1794978000000,
+   "at": null,
+   "time": "",
+   "worth": 0.18666666666666668,
+   "effort": "High",
+   "link": "https://classroom.google.com/x",
+   "turnedIn": true,
+   "missing": false,
+   "test": false,
+   "notes": "",
+   "folder": "",
+   "done": true,
+   "plan": "",
+   "order": null,
+   "block": null,
+   "doneAt": null,
+   "mins": 90,
+   "estimated": true
+  },
+  {
+   "id": "cw_w37",
+   "source": "classroom",
+   "ref": "w37",
+   "cls": "c_E",
+   "label": "Read chapters 10-12",
+   "due": 1795755600000,
+   "at": null,
+   "time": "",
+   "worth": null,
+   "effort": "Medium",
+   "link": "https://classroom.google.com/x",
+   "turnedIn": true,
+   "missing": false,
+   "test": false,
+   "notes": "",
+   "folder": "",
+   "done": true,
+   "plan": "",
+   "order": null,
+   "block": null,
+   "doneAt": null,
+   "mins": 40,
+   "estimated": true
+  }
+ ],
+ "today": {
+  "ids": [
+   "cw_w20",
+   "cw_w18",
+   "cw_w25",
+   "cw_w29",
+   "cw_w19",
+   "cw_w28"
+  ],
+  "done": [],
+  "minutes": 305,
+  "budget": 180
+ },
+ "free": [],
+ "tests": [
+  {
+   "cls": "c_B",
+   "title": "Learning Check (Cycle 7): Group Presentations, 1.1",
+   "day": 1796101200000,
+   "at": 1796130000000,
+   "source": "classroom",
+   "link": "https://classroom.google.com/x",
+   "taskId": "cw_w29",
+   "id": "test_c_B_1796101200000",
+   "days": 1,
+   "study": "",
+   "offer": true,
+   "plan": [
+    {
+     "label": "Review notes + practice for Learning Check (Cycle 7): Group Presentations, 1.1",
+     "effort": "High",
+     "due": 1796014800000
+    }
+   ]
+  },
+  {
+   "cls": "c_M",
+   "title": "Unit 4 Test",
+   "day": 1796187600000,
+   "at": 1796216400000,
+   "source": "classroom",
+   "link": "https://classroom.google.com/x",
+   "taskId": "cw_w18",
+   "id": "test_c_M_1796187600000",
+   "days": 2,
+   "study": "",
+   "offer": true,
+   "plan": [
+    {
+     "label": "Review notes for Unit 4 Test",
+     "effort": "Medium",
+     "due": 1796014800000
+    },
+    {
+     "label": "Practice problems + final review for Unit 4 Test",
+     "effort": "Medium",
+     "due": 1796101200000
+    }
+   ]
+  },
+  {
+   "cls": "c_S",
+   "title": "Evaluación de escritura",
+   "day": 1796274000000,
+   "at": null,
+   "source": "classroom",
+   "link": "https://classroom.google.com/x",
+   "taskId": "cw_w27",
+   "id": "test_c_S_1796274000000",
+   "days": 3,
+   "study": "",
+   "offer": true,
+   "plan": [
+    {
+     "label": "Gather notes, list what's on Evaluación de escritura",
+     "effort": "Low",
+     "due": 1796014800000
+    },
+    {
+     "label": "Practice problems for Evaluación de escritura",
+     "effort": "Medium",
+     "due": 1796101200000
+    },
+    {
+     "label": "Final review for Evaluación de escritura",
+     "effort": "Medium",
+     "due": 1796187600000
+    }
+   ]
+  },
+  {
+   "cls": "c_B",
+   "title": "Bio quiz",
+   "day": 1796274000000,
+   "at": 1796317200000,
+   "source": "calendar",
+   "link": "",
+   "id": "test_c_B_1796274000000",
+   "days": 3,
+   "study": "",
+   "offer": true,
+   "plan": [
+    {
+     "label": "Gather notes, list what's on Bio quiz",
+     "effort": "Low",
+     "due": 1796014800000
+    },
+    {
+     "label": "Practice problems for Bio quiz",
+     "effort": "Medium",
+     "due": 1796101200000
+    },
+    {
+     "label": "Final review for Bio quiz",
+     "effort": "Medium",
+     "due": 1796187600000
+    }
+   ]
+  }
+ ],
+ "cycle": {
+  "2026-11-23": 5,
+  "2026-11-24": 6,
+  "2026-11-25": 7,
+  "2026-11-26": 1,
+  "2026-11-27": 2,
+  "2026-11-30": 3,
+  "2026-12-01": 4,
+  "2026-12-02": 5,
+  "2026-12-03": 6,
+  "2026-12-04": 7,
+  "2026-12-07": 1,
+  "2026-12-08": 2,
+  "2026-12-09": 3,
+  "2026-12-10": 4,
+  "2026-12-11": 5,
+  "2026-12-14": 6,
+  "2026-12-15": 7,
+  "2026-12-16": 1,
+  "2026-12-17": 2,
+  "2026-12-18": 3,
+  "2026-12-21": 4,
+  "2026-12-22": 5,
+  "2026-12-23": 6,
+  "2026-12-24": 7,
+  "2026-12-25": 1
+ },
+ "calibration": {
+  "c_H": 1.2,
+  "c_B": 0.85
+ },
+ "blocks": [
+  {
+   "t": "D Band Precalc",
+   "s": 1795439700000,
+   "e": 1795444200000,
+   "c": "c_M",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "History",
+   "s": 1795444800000,
+   "e": 1795449000000,
+   "c": "c_H",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "Spanish",
+   "s": 1795453200000,
+   "e": 1795457400000,
+   "c": "c_S",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "Biology",
+   "s": 1795458000000,
+   "e": 1795462200000,
+   "c": "c_B",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "English",
+   "s": 1795526100000,
+   "e": 1795530600000,
+   "c": "c_E",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "D Band Precalc",
+   "s": 1795532400000,
+   "e": 1795536600000,
+   "c": "c_M",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "Biology Lab",
+   "s": 1795537200000,
+   "e": 1795542000000,
+   "c": "c_B",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "Digital Video",
+   "s": 1795546800000,
+   "e": 1795551000000,
+   "c": "c_V",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "History",
+   "s": 1795612500000,
+   "e": 1795617000000,
+   "c": "c_H",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "Spanish",
+   "s": 1795617600000,
+   "e": 1795621800000,
+   "c": "c_S",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "ISR",
+   "s": 1795630800000,
+   "e": 1795635000000,
+   "c": "c_I",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "D Band Precalc",
+   "s": 1795698900000,
+   "e": 1795703400000,
+   "c": "c_M",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "English",
+   "s": 1795705200000,
+   "e": 1795709400000,
+   "c": "c_E",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "Biology",
+   "s": 1795712400000,
+   "e": 1795716600000,
+   "c": "c_B",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "Spanish",
+   "s": 1795785300000,
+   "e": 1795789800000,
+   "c": "c_S",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "History",
+   "s": 1795790400000,
+   "e": 1795794600000,
+   "c": "c_H",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "Digital Video",
+   "s": 1795803600000,
+   "e": 1795807800000,
+   "c": "c_V",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "D Band Precalc",
+   "s": 1796044500000,
+   "e": 1796049000000,
+   "c": "c_M",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "History",
+   "s": 1796049600000,
+   "e": 1796053800000,
+   "c": "c_H",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "Spanish",
+   "s": 1796058000000,
+   "e": 1796062200000,
+   "c": "c_S",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "Biology",
+   "s": 1796062800000,
+   "e": 1796067000000,
+   "c": "c_B",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "English",
+   "s": 1796130900000,
+   "e": 1796135400000,
+   "c": "c_E",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "D Band Precalc",
+   "s": 1796137200000,
+   "e": 1796141400000,
+   "c": "c_M",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "Biology Lab",
+   "s": 1796142000000,
+   "e": 1796146800000,
+   "c": "c_B",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "Digital Video",
+   "s": 1796151600000,
+   "e": 1796155800000,
+   "c": "c_V",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "History",
+   "s": 1796217300000,
+   "e": 1796221800000,
+   "c": "c_H",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "Spanish",
+   "s": 1796222400000,
+   "e": 1796226600000,
+   "c": "c_S",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "ISR",
+   "s": 1796235600000,
+   "e": 1796239800000,
+   "c": "c_I",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "D Band Precalc",
+   "s": 1796303700000,
+   "e": 1796308200000,
+   "c": "c_M",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "English",
+   "s": 1796310000000,
+   "e": 1796314200000,
+   "c": "c_E",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "Bio quiz",
+   "s": 1796317200000,
+   "e": 1796321400000,
+   "c": "c_B",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "Spanish",
+   "s": 1796390100000,
+   "e": 1796394600000,
+   "c": "c_S",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "History",
+   "s": 1796395200000,
+   "e": 1796399400000,
+   "c": "c_H",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "Digital Video",
+   "s": 1796408400000,
+   "e": 1796412600000,
+   "c": "c_V",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "D Band Precalc",
+   "s": 1796649300000,
+   "e": 1796653800000,
+   "c": "c_M",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "History",
+   "s": 1796654400000,
+   "e": 1796658600000,
+   "c": "c_H",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "Spanish",
+   "s": 1796662800000,
+   "e": 1796667000000,
+   "c": "c_S",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "Biology",
+   "s": 1796667600000,
+   "e": 1796671800000,
+   "c": "c_B",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "English",
+   "s": 1796735700000,
+   "e": 1796740200000,
+   "c": "c_E",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "D Band Precalc",
+   "s": 1796742000000,
+   "e": 1796746200000,
+   "c": "c_M",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "Biology Lab",
+   "s": 1796746800000,
+   "e": 1796751600000,
+   "c": "c_B",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "Digital Video",
+   "s": 1796756400000,
+   "e": 1796760600000,
+   "c": "c_V",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "History",
+   "s": 1796822100000,
+   "e": 1796826600000,
+   "c": "c_H",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "Spanish",
+   "s": 1796827200000,
+   "e": 1796831400000,
+   "c": "c_S",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "ISR",
+   "s": 1796840400000,
+   "e": 1796844600000,
+   "c": "c_I",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "D Band Precalc",
+   "s": 1796908500000,
+   "e": 1796913000000,
+   "c": "c_M",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "English",
+   "s": 1796914800000,
+   "e": 1796919000000,
+   "c": "c_E",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "Biology",
+   "s": 1796922000000,
+   "e": 1796926200000,
+   "c": "c_B",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "Spanish",
+   "s": 1796994900000,
+   "e": 1796999400000,
+   "c": "c_S",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "History",
+   "s": 1797000000000,
+   "e": 1797004200000,
+   "c": "c_H",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "Digital Video",
+   "s": 1797013200000,
+   "e": 1797017400000,
+   "c": "c_V",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "D Band Precalc",
+   "s": 1797254100000,
+   "e": 1797258600000,
+   "c": "c_M",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "History",
+   "s": 1797259200000,
+   "e": 1797263400000,
+   "c": "c_H",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "Spanish",
+   "s": 1797267600000,
+   "e": 1797271800000,
+   "c": "c_S",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "Biology",
+   "s": 1797272400000,
+   "e": 1797276600000,
+   "c": "c_B",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "English",
+   "s": 1797340500000,
+   "e": 1797345000000,
+   "c": "c_E",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "D Band Precalc",
+   "s": 1797346800000,
+   "e": 1797351000000,
+   "c": "c_M",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "Biology Lab",
+   "s": 1797351600000,
+   "e": 1797356400000,
+   "c": "c_B",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "Digital Video",
+   "s": 1797361200000,
+   "e": 1797365400000,
+   "c": "c_V",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "History",
+   "s": 1797426900000,
+   "e": 1797431400000,
+   "c": "c_H",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "Spanish",
+   "s": 1797432000000,
+   "e": 1797436200000,
+   "c": "c_S",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "ISR",
+   "s": 1797445200000,
+   "e": 1797449400000,
+   "c": "c_I",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "D Band Precalc",
+   "s": 1797513300000,
+   "e": 1797517800000,
+   "c": "c_M",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "English",
+   "s": 1797519600000,
+   "e": 1797523800000,
+   "c": "c_E",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "Biology",
+   "s": 1797526800000,
+   "e": 1797531000000,
+   "c": "c_B",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "Spanish",
+   "s": 1797599700000,
+   "e": 1797604200000,
+   "c": "c_S",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "History",
+   "s": 1797604800000,
+   "e": 1797609000000,
+   "c": "c_H",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "Digital Video",
+   "s": 1797618000000,
+   "e": 1797622200000,
+   "c": "c_V",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "D Band Precalc",
+   "s": 1797858900000,
+   "e": 1797863400000,
+   "c": "c_M",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "History",
+   "s": 1797864000000,
+   "e": 1797868200000,
+   "c": "c_H",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "Spanish",
+   "s": 1797872400000,
+   "e": 1797876600000,
+   "c": "c_S",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "Biology",
+   "s": 1797877200000,
+   "e": 1797881400000,
+   "c": "c_B",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "English",
+   "s": 1797945300000,
+   "e": 1797949800000,
+   "c": "c_E",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "D Band Precalc",
+   "s": 1797951600000,
+   "e": 1797955800000,
+   "c": "c_M",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "Biology Lab",
+   "s": 1797956400000,
+   "e": 1797961200000,
+   "c": "c_B",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "Digital Video",
+   "s": 1797966000000,
+   "e": 1797970200000,
+   "c": "c_V",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "History",
+   "s": 1798031700000,
+   "e": 1798036200000,
+   "c": "c_H",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "Spanish",
+   "s": 1798036800000,
+   "e": 1798041000000,
+   "c": "c_S",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "ISR",
+   "s": 1798050000000,
+   "e": 1798054200000,
+   "c": "c_I",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "D Band Precalc",
+   "s": 1798118100000,
+   "e": 1798122600000,
+   "c": "c_M",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "English",
+   "s": 1798124400000,
+   "e": 1798128600000,
+   "c": "c_E",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "Biology",
+   "s": 1798131600000,
+   "e": 1798135800000,
+   "c": "c_B",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "Spanish",
+   "s": 1798204500000,
+   "e": 1798209000000,
+   "c": "c_S",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "History",
+   "s": 1798209600000,
+   "e": 1798213800000,
+   "c": "c_H",
+   "a": false,
+   "l": ""
+  },
+  {
+   "t": "Digital Video",
+   "s": 1798222800000,
+   "e": 1798227000000,
+   "c": "c_V",
+   "a": false,
+   "l": ""
+  }
+ ],
+ "feed": [
+  {
+   "t": 1796043300000,
+   "type": "grade",
+   "cls": "c_H",
+   "text": "History: Reading check: Gilded Age graded 9/10 (90%)",
+   "ref": ""
+  },
+  {
+   "t": 1795960500000,
+   "type": "change",
+   "cls": "c_H",
+   "text": "History went A- → A (92.8% → 93.1%)",
+   "ref": ""
+  },
+  {
+   "t": 1795946100000,
+   "type": "new",
+   "cls": "c_I",
+   "text": "ISR: new assignment, Methods outline, due Sat 12/5",
+   "ref": ""
+  }
+ ],
+ "history": [
+  {
+   "t": 1794286800000,
+   "g": {
+    "c_M": [
+     97.49932098445697,
+     "A"
+    ],
+    "c_H": [
+     92.5,
+     "A-"
+    ],
+    "c_S": [
+     93.28366218546323,
+     "A"
+    ],
+    "c_B": [
+     88.5,
+     "B+"
+    ],
+    "c_I": [
+     94.39999999999999,
+     "A"
+    ]
+   },
+   "gpa": 3.85
+  },
+  {
+   "t": 1794373200000,
+   "g": {
+    "c_M": [
+     97.24010160790574,
+     "A"
+    ],
+    "c_H": [
+     92.56,
+     "A-"
+    ],
+    "c_S": [
+     93.03760215288797,
+     "A"
+    ],
+    "c_B": [
+     88.5,
+     "B+"
+    ],
+    "c_I": [
+     94.42,
+     "A"
+    ]
+   },
+   "gpa": 3.852
+  },
+  {
+   "t": 1794459600000,
+   "g": {
+    "c_M": [
+     96.97646760144086,
+     "A"
+    ],
+    "c_H": [
+     92.62,
+     "A-"
+    ],
+    "c_S": [
+     92.78920420056922,
+     "A"
+    ],
+    "c_B": [
+     88.5,
+     "B+"
+    ],
+    "c_I": [
+     94.44,
+     "A"
+    ]
+   },
+   "gpa": 3.854
+  },
+  {
+   "t": 1794546000000,
+   "g": {
+    "c_M": [
+     96.73744140660456,
+     "A"
+    ],
+    "c_H": [
+     92.68,
+     "A-"
+    ],
+    "c_S": [
+     92.5539125100862,
+     "A"
+    ],
+    "c_B": [
+     88.5,
+     "B+"
+    ],
+    "c_I": [
+     94.46,
+     "A"
+    ]
+   },
+   "gpa": 3.856
+  },
+  {
+   "t": 1794632400000,
+   "g": {
+    "c_M": [
+     96.54933648674594,
+     "A"
+    ],
+    "c_H": [
+     92.74,
+     "A-"
+    ],
+    "c_S": [
+     92.34635637913638,
+     "A"
+    ],
+    "c_B": [
+     88.5,
+     "B+"
+    ],
+    "c_I": [
+     94.48,
+     "A"
+    ]
+   },
+   "gpa": 3.858
+  },
+  {
+   "t": 1794718800000,
+   "g": {
+    "c_M": [
+     96.43286058026949,
+     "A"
+    ],
+    "c_H": [
+     92.8,
+     "A-"
+    ],
+    "c_S": [
+     92.17944064266044,
+     "A"
+    ],
+    "c_B": [
+     88.5,
+     "B+"
+    ],
+    "c_I": [
+     94.5,
+     "A"
+    ]
+   },
+   "gpa": 3.86
+  },
+  {
+   "t": 1794805200000,
+   "g": {
+    "c_M": [
+     96.40083606632166,
+     "A"
+    ],
+    "c_H": [
+     92.86,
+     "A-"
+    ],
+    "c_S": [
+     92.0635433127092,
+     "A"
+    ],
+    "c_B": [
+     88.5,
+     "B+"
+    ],
+    "c_I": [
+     94.52,
+     "A"
+    ]
+   },
+   "gpa": 3.862
+  },
+  {
+   "t": 1794891600000,
+   "g": {
+    "c_M": [
+     96.45678839898339,
+     "A"
+    ],
+    "c_H": [
+     92.92,
+     "A-"
+    ],
+    "c_S": [
+     92.00587032391945,
+     "A"
+    ],
+    "c_B": [
+     88.5,
+     "B+"
+    ],
+    "c_I": [
+     94.53999999999999,
+     "A"
+    ]
+   },
+   "gpa": 3.864
+  },
+  {
+   "t": 1794978000000,
+   "g": {
+    "c_M": [
+     96.59455800375366,
+     "A"
+    ],
+    "c_H": [
+     92.98,
+     "A-"
+    ],
+    "c_S": [
+     92.01000750339955,
+     "A"
+    ],
+    "c_B": [
+     88.5,
+     "B+"
+    ],
+    "c_I": [
+     94.56,
+     "A"
+    ]
+   },
+   "gpa": 3.866
+  },
+  {
+   "t": 1795064400000,
+   "g": {
+    "c_M": [
+     96.79897836112933,
+     "A"
+    ],
+    "c_H": [
+     93.04,
+     "A-"
+    ],
+    "c_S": [
+     92.07569762136754,
+     "A"
+    ],
+    "c_B": [
+     88.5,
+     "B+"
+    ],
+    "c_I": [
+     94.58,
+     "A"
+    ]
+   },
+   "gpa": 3.868
+  },
+  {
+   "t": 1795150800000,
+   "g": {
+    "c_M": [
+     97.04754562969961,
+     "A"
+    ],
+    "c_H": [
+     93.1,
+     "A-"
+    ],
+    "c_S": [
+     92.19885638445307,
+     "A"
+    ],
+    "c_B": [
+     88.5,
+     "B+"
+    ],
+    "c_I": [
+     94.6,
+     "A"
+    ]
+   },
+   "gpa": 3.87
+  },
+  {
+   "t": 1795237200000,
+   "g": {
+    "c_M": [
+     97.3128960064479,
+     "A"
+    ],
+    "c_H": [
+     93.16,
+     "A-"
+    ],
+    "c_S": [
+     92.37182637727726,
+     "A"
+    ],
+    "c_B": [
+     88.5,
+     "B+"
+    ],
+    "c_I": [
+     94.61999999999999,
+     "A"
+    ]
+   },
+   "gpa": 3.872
+  },
+  {
+   "t": 1795323600000,
+   "g": {
+    "c_M": [
+     97.56581810130865,
+     "A"
+    ],
+    "c_H": [
+     93.22,
+     "A-"
+    ],
+    "c_S": [
+     92.58385316345286,
+     "A"
+    ],
+    "c_B": [
+     88.5,
+     "B+"
+    ],
+    "c_I": [
+     94.64,
+     "A"
+    ]
+   },
+   "gpa": 3.874
+  },
+  {
+   "t": 1795410000000,
+   "g": {
+    "c_M": [
+     97.77846870539067,
+     "A"
+    ],
+    "c_H": [
+     93.28,
+     "A-"
+    ],
+    "c_S": [
+     92.8217539443505,
+     "A"
+    ],
+    "c_B": [
+     88.5,
+     "B+"
+    ],
+    "c_I": [
+     94.66,
+     "A"
+    ]
+   },
+   "gpa": 3.876
+  },
+  {
+   "t": 1795496400000,
+   "g": {
+    "c_M": [
+     97.92743794146055,
+     "A"
+    ],
+    "c_H": [
+     93.34,
+     "A"
+    ],
+    "c_S": [
+     93.0707372016677,
+     "A"
+    ],
+    "c_B": [
+     88.5,
+     "B+"
+    ],
+    "c_I": [
+     94.67999999999999,
+     "A"
+    ]
+   },
+   "gpa": 3.878
+  },
+  {
+   "t": 1795582800000,
+   "g": {
+    "c_M": [
+     97.99632636620142,
+     "A"
+    ],
+    "c_H": [
+     93.4,
+     "A"
+    ],
+    "c_S": [
+     93.31532236239526,
+     "A"
+    ],
+    "c_B": [
+     88.5,
+     "B+"
+    ],
+    "c_I": [
+     94.7,
+     "A"
+    ]
+   },
+   "gpa": 3.88
+  },
+  {
+   "t": 1795669200000,
+   "g": {
+    "c_M": [
+     97.97755032109065,
+     "A"
+    ],
+    "c_H": [
+     93.46,
+     "A"
+    ],
+    "c_S": [
+     93.54030230586814,
+     "A"
+    ],
+    "c_B": [
+     88.5,
+     "B+"
+    ],
+    "c_I": [
+     94.72,
+     "A"
+    ]
+   },
+   "gpa": 3.882
+  },
+  {
+   "t": 1795755600000,
+   "g": {
+    "c_M": [
+     97.87317678784632,
+     "A"
+    ],
+    "c_H": [
+     93.52,
+     "A"
+    ],
+    "c_S": [
+     93.73168886887382,
+     "A"
+    ],
+    "c_B": [
+     88.5,
+     "B+"
+    ],
+    "c_I": [
+     94.74,
+     "A"
+    ]
+   },
+   "gpa": 3.884
+  },
+  {
+   "t": 1795842000000,
+   "g": {
+    "c_M": [
+     97.69469584245579,
+     "A"
+    ],
+    "c_H": [
+     93.58,
+     "A"
+    ],
+    "c_S": [
+     93.87758256189038,
+     "A"
+    ],
+    "c_B": [
+     88.5,
+     "B+"
+    ],
+    "c_I": [
+     94.75999999999999,
+     "A"
+    ]
+   },
+   "gpa": 3.886
+  },
+  {
+   "t": 1795928400000,
+   "g": {
+    "c_M": [
+     97.46175575743692,
+     "A"
+    ],
+    "c_H": [
+     93.64,
+     "A"
+    ],
+    "c_S": [
+     93.96891242171064,
+     "A"
+    ],
+    "c_B": [
+     88.5,
+     "B+"
+    ],
+    "c_I": [
+     94.78,
+     "A"
+    ]
+   },
+   "gpa": 3.888
+  }
+ ]
+}
