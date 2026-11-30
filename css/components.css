@@ -994,18 +994,10 @@ html[data-look="bold"] .avatar { color: var(--accent-ink); }
 .t-moved { font-size: 11px; font-weight: 700; padding: 0 6px; border-radius: 4px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink-2); }
 .sync-problems { margin: 4px 0 14px; padding: 10px 12px; border-radius: var(--radius-sm); background: color-mix(in oklab, var(--bad) 10%, var(--surface)); font-size: var(--t-sm); } .sync-problems ul { margin: 6px 0 0; padding-left: 18px; color: var(--ink-2); }
 
-/* Clear nesting: a week is a solid band; its days sit inside it, indented on a rail */
-html[data-look] .week-head { background: var(--ink); color: var(--bg); border: 0; padding: 12px 14px; margin-top: 18px; border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
-html[data-look] .week-head .week-title { color: var(--bg); }
-html[data-look] .week-head .week-title span { font-size: 26px; }
-html[data-look] .week-head .chev { color: var(--bg); }
-html[data-look] .week-head .week-load, html[data-look] .week-head .week-load b { color: color-mix(in oklab, var(--bg) 85%, transparent); }
-html[data-look] .week-head .week-load .meter i { background: color-mix(in oklab, var(--bg) 30%, transparent); }
-html[data-look] .week-head .week-load .meter[data-l] i:nth-child(-n+2) { background: var(--bg); }
-html[data-look] .week-head .small-link { color: var(--bg); text-decoration-color: color-mix(in oklab, var(--bg) 60%, transparent); }
-html[data-look] .week.shut .week-head { border-radius: var(--radius-sm); }
-.week-body { padding: 4px 0 6px 12px; border-left: 3px solid var(--ink); margin-left: 0; }
-html[data-look] .dline .d1 { font-size: 22px; }
-html[data-look] .day.today .dline .d1 { font-size: 24px; }
-.day-head { padding-top: 12px; }
-@media (max-width: 600px) { .week-body { padding-left: 8px; } }
+/* Clear nesting without heavy blocks: the week title is the big one; its days sit indented on a thin rail */
+html[data-look] .week-head .week-title span { font-size: 30px; }
+.week-body { padding: 2px 0 6px 14px; margin-left: 4px; border-left: 2px solid var(--line); }
+html[data-look] .dline .d1 { font-size: 21px; }
+html[data-look] .day.today .dline .d1 { font-size: 23px; }
+html[data-look] .day-head { border-bottom-width: 1px; }
+@media (max-width: 600px) { .week-body { padding-left: 10px; margin-left: 2px; } }

@@ -5,8 +5,25 @@ const raw = items => items.map(w => Object.assign({}, w, { cat: w.ccat != null ?
 import { esc, DAY, day0, mins, monthDay, ymd } from '../util.js';
 import { lineChart, barRows, bindBarTips } from '../lib/charts.js';
 import { load } from '../lib/workload.js';
-import { whatIf_, neededScore_ } from '../lib/grades.js';
+import { whatIf_, neededScore_, gradeClass_ } from '../lib/grades.js';
 import { icon } from '../icons.js';
+
+/** A class's grade on each day something was due or scored, rebuilt from the work itself,
+ *  so the chart goes back to the start of the year instead of only to when the app was set up. */
+function pastGrades(c, ctx, H, now) {
+  const cls = Object.assign({ type: c.type }, c.config), when = w => w.due != null ? w.due : w.created;
+  const items = raw(c.items), rows = (c.rows || []).map(r => ({ assessment: r.a, date: r.d, skill: r.key, value: r.v }));
+  const days = new Set();
+  items.forEach(w => { if (w.score != null && when(w)) days.add(day0(when(w))); });
+  rows.forEach(r => { if (r.date) days.add(day0(r.date)); });
+  const pts = [...days].filter(d => d < now).sort((a, b) => a - b).map(d => {
+    const its = items.map(w => w.score != null && when(w) > d + DAY - 1 ? Object.assign({}, w, { score: null }) : w);
+    const g = gradeClass_(cls, its, rows.filter(r => r.date <= d + DAY - 1), Object.assign({}, ctx, { now: d + DAY - 1 }));
+    return g.pct != null ? [d + 15 * 36e5, +g.pct.toFixed(2)] : null;
+  }).filter(Boolean);
+  if (!pts.length) H.filter(h => h.g[c.id] && h.g[c.id][0] != null).forEach(h => pts.push([h.t, +h.g[c.id][0]]));
+  return pts.concat([[now, c.pct]]);
+}
 
 export function renderInsights(el) {
   const s = store.snap; if (!s) return;
@@ -70,7 +87,7 @@ export function renderInsights(el) {
     ${tests.length ? `<section class="section"><div class="section-head"><h2>Tests in the next 2 weeks</h2></div>
       <div class="tests-mini">${tests.map(x => `<div><b>${x.days}</b><span>${esc(store.cls(x.cls).short)}<small>${esc(x.title)}</small></span></div>`).join('')}</div></section>` : ''}`;
 
-  const series = pctClasses.map(c => ({ name: c.short, color: store.cls(c.id).color, pts: H.filter(h => h.g[c.id] && h.g[c.id][0] != null).map(h => [h.t, +h.g[c.id][0]]).concat([[now, c.pct]]) }));
+  const series = s.classes.filter(c => c.pct != null).map(c => ({ name: store.cls(c.id).short, color: store.cls(c.id).color, pts: pastGrades(c, ctx, H, now) }));
   lineChart(el.querySelector('#trend'), series, { label: 'Class grades over time', xFmt: v => monthDay(v), yFmt: v => v + '%', tipFmt: v => (+v).toFixed(1) + '%',
     zones: s.scale.slice(0, 6).map((x, i) => ({ from: x[1] - 0.5, to: i ? s.scale[i - 1][1] - 0.5 : 101, label: x[0] })) });
   bindBarTips(el);
