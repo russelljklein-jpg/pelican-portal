@@ -34,6 +34,14 @@ function dueText(t, now) {
   if (t.missing) return 'Missing, was due ' + relDay(t.due, now);
   return 'Due ' + relDay(t.due, now) + (t.time ? ' at ' + t.time : '');
 }
+/** Phone version: as few words as possible. "Tmrw 8 AM", "Wed", "Missing". */
+function dueShort(t, now) {
+  if (t.due == null) return '';
+  if (t.missing) return 'Missing';
+  const r = relDay(t.due, now).replace(/^tomorrow$/i, 'Tmrw').replace(/^today$/i, 'Today').replace(/^(\w{3})\w*day$/i, '$1');
+  const tm = t.time ? ' ' + t.time.replace(':00', '').replace(/\s?([AP])M/i, (m, a) => ' ' + a.toUpperCase() + 'M') : '';
+  return r.charAt(0).toUpperCase() + r.slice(1) + tm;
+}
 const testFor = (t, s) => t.test ? s.tests.find(x => x.taskId === t.id) || null : null;
 const tier = sc => sc >= 70 ? ['High', 3] : sc >= 40 ? ['Medium', 2] : ['Low', 1];
 
@@ -49,7 +57,7 @@ function side(t) {
 }
 function metaBits(t, test) {
   const sh = show(), out = [];
-  if (test && sh.countdown && !t.done) out.push(`<span class="t-flag${test.days <= 2 ? ' soon' : ''}">Test ${test.days === 0 ? 'today' : test.days === 1 ? 'tomorrow' : 'in ' + test.days + ' days'}</span>`);
+  if (test && sh.countdown && !t.done) out.push(`<span class="t-flag${test.days <= 2 ? ' soon' : ''}"><span class="long">Test ${test.days === 0 ? 'today' : test.days === 1 ? 'tomorrow' : 'in ' + test.days + ' days'}</span><span class="short">Test${test.days === 0 ? ' today' : test.days === 1 ? ' tmrw' : ' ' + test.days + 'd'}</span></span>`);
   else if (t.test) out.push('<span class="t-flag">Test</span>');
   if (sh.worth && t.worth != null && t.worth >= 0.005) out.push(`<span class="t-worth">${(t.worth * 100).toFixed(t.worth >= 0.1 ? 0 : 1)}% of grade</span>`);
   return out.join('');
@@ -82,7 +90,7 @@ export function taskRow(t, o = {}) {
     <button class="check" data-act="toggle" aria-label="${t.done ? 'Mark not done' : 'Mark done'}: ${esc(t.label)}" ${t.turnedIn ? 'disabled' : ''}>${icon('check')}</button>
     <button class="t-body" data-act="expand" aria-expanded="${open}" aria-label="${esc(t.label)}, show details">
       <span class="t-title">${esc(t.label)}</span>
-      <span class="t-meta">${c.short ? `<span class="t-cls">${esc(c.short)}</span>` : ''}<span class="t-due${t.missing ? ' urgent' : ''}">${esc(dueText(t, now))}</span>${metaBits(t, test)}${t.link ? `<a class="t-link" href="${esc(t.link)}" target="_blank" rel="noopener">Open ${icon('out')}</a>` : ''}</span>
+      <span class="t-meta">${c.short ? `<span class="t-cls">${esc(c.short)}</span>` : ''}<span class="t-due${t.missing ? ' urgent' : ''}"><span class="long">${esc(dueText(t, now))}</span><span class="short">${esc(dueShort(t, now))}</span></span>${metaBits(t, test)}${t.link ? `<a class="t-link" href="${esc(t.link)}" target="_blank" rel="noopener" aria-label="Open ${esc(t.label)}"><span>Open</span> ${icon('out')}</a>` : ''}</span>
       ${need ? `<span class="t-need">${esc(need)}</span>` : ''}
     </button>
     <span class="t-side">${side(t)}</span>
