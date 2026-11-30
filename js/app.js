@@ -115,7 +115,7 @@ async function boot() {
   const justConnected = readConnectLink();
   store.dev = q.has('dev') || !store.conn;
   if (store.dev) {
-    const s = await fetch(A + 'dev/fixture.json').then(r => r.json());
+    const s = await fetch(A + (q.get('dev') === 'fixture' ? 'dev/fixture.json' : 'dev/demo.json')).then(r => r.json());
     store.devNow = s.at;
     store.setSnap(s);
   } else {
@@ -127,7 +127,7 @@ async function boot() {
       hideSplashNow(); openClassWizard(ask);
     }).catch(e => { hideSplashNow(); toast(e.message); });
     else refresh(false).then(() => flushQueue()).catch(e => {
-      if (e && e.needSignIn && !store.snap) { store.conn = null; store.dev = true; fetch(A + 'dev/fixture.json').then(r => r.json()).then(s => { store.devNow = s.at; store.setSnap(s); openSetup(); }); }
+      if (e && e.needSignIn && !store.snap) { store.conn = null; store.dev = true; fetch(A + (q.get('dev') === 'fixture' ? 'dev/fixture.json' : 'dev/demo.json')).then(r => r.json()).then(s => { store.devNow = s.at; store.setSnap(s); openSetup(); }); }
       else if (e && e.needSignIn) { store.stale = true; store.emit(); }
     });
   }

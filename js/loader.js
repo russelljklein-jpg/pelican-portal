@@ -4,9 +4,9 @@ const A = () => window.PP_BASE || '';
 let timer = null;
 
 function fill(el) {
-  if (el.querySelector('.ld-icon')) return;
-  el.innerHTML = `<div class="ld"><span class="ld-icon" style="background-image:url(${A()}img/icon-192.png)"></span>
-    <span class="ld-name">Pelican Portal</span><span class="ld-bar"><i></i></span><span class="ld-msg" aria-live="polite"></span></div>`;
+  if (el.querySelector('.ld')) return;
+  el.innerHTML = `<div class="ld"><span class="ld-bird" style="background-image:url(${A()}img/pelican.png)"></span>
+    <span class="ld-bar"><i></i></span><span class="ld-msg" aria-live="polite"></span></div>`;
 }
 function cycle(el, msgs) {
   clearInterval(timer); let i = 0;

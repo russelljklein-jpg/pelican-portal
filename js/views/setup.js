@@ -65,8 +65,21 @@ export async function openClassWizard(api) {
   try { list = await api('setup.courses'); } catch (e) { toast('Couldn\'t load your classes: ' + e.message); return; }
   const types = [['weighted', 'Weighted categories'], ['points', 'Total points'], ['standards:packer-language', 'World Language dept. standards (all languages)'], ['standards:packer-bio', 'Bio dept. standards'], ['standards:average', 'Other standards (average of levels)'], ['letter', 'Letter from teacher']];
   const letters = ['A', 'A-', 'B+', 'B', 'B-', 'C+'];
-  const sh = sheet('Your classes', `<p class="note">We found these in Google Classroom. Turn off anything that isn't a class, and check how each one is graded.</p>
-    <div class="field"><div class="label">Usual target grade</div><div class="seg" id="tg">${letters.map(l => `<button data-v="${l}" aria-pressed="${l === 'A'}">${l}</button>`).join('')}</div></div>
+  let cur = {}; try { cur = await api('settings.get'); } catch {}
+  list = list.map(c => { const old = (cur.classes || []).find(x => x.courseId === c.courseId); return old ? Object.assign({}, c, old, { name: c.name }) : c; });
+  const pf = cur.profile || {}, pg = cur.priorGpa || {}, yr = new Date().getFullYear();
+  const sh = sheet('Set up your classes', `
+    <h3 class="set-h">About you</h3>
+    <div class="field"><label for="w-name">Your name</label><input class="text-input" id="w-name" value="${esc(pf.name || '')}" placeholder="First name is fine"></div>
+    <div class="field"><div class="label">Class of</div><div class="seg" id="w-yr">${[yr + 1, yr + 2, yr + 3, yr + 4].map(y => `<button data-v="${y}" aria-pressed="${String(pf.year) === String(y)}">${y}</button>`).join('')}</div></div>
+    <div class="field"><div class="label">GPA from earlier years <span class="opt">optional</span></div>
+      <div class="two"><input class="text-input" id="w-gpa" inputmode="decimal" placeholder="e.g. 3.85" value="${pg.gpa != null ? pg.gpa : ''}" aria-label="GPA before this year"><input class="text-input" id="w-cr" inputmode="numeric" placeholder="classes it covers" value="${pg.credits || ''}" aria-label="Number of classes that GPA covers"></div>
+      <p class="note" style="margin:6px 0 0">Your transcript GPA before this year, and about how many full-year classes it covers (around 5 a year). Used for your overall GPA.</p></div>
+    <div class="field"><div class="label">Homework on a normal night</div><div class="seg" id="w-hw">${[[60, '1 hr'], [120, '2 hrs'], [180, '3 hrs'], [240, '4 hrs']].map(([m, l]) => `<button data-v="${m}" aria-pressed="${(cur.nightBudget || 180) === m}">${l}</button>`).join('')}</div>
+      <p class="note" style="margin:6px 0 0">Sets what counts as a light or heavy day.</p></div>
+    <div class="field"><div class="label">Usual target grade</div><div class="seg" id="tg">${letters.map(l => `<button data-v="${l}" aria-pressed="${l === (cur.target || 'A')}">${l}</button>`).join('')}</div></div>
+    <h3 class="set-h">Your classes</h3>
+    <p class="note">We found these in Google Classroom. Turn off anything that isn't a class, and check how each one is graded.</p>
     <div class="field">${list.map((c, i) => `<div class="setup-class" data-i="${i}">
       <label class="row1"><input type="checkbox" ${c.include ? 'checked' : ''}><span>${esc(cleanName(c.name))}${semOf(c.name) ? `<i class="sem">${semOf(c.name)}</i>` : ''}</span></label>
       <div class="two"><input class="text-input" value="${esc(c.short)}" aria-label="Short name"><select class="text-input" aria-label="How it's graded">${types.map(([v, n]) => `<option value="${v}" ${(c.type === 'standards' ? 'standards:' + (c.standards.preset === 'packer-spanish' ? 'packer-language' : c.standards.preset) : c.type) === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
@@ -74,17 +87,25 @@ export async function openClassWizard(api) {
     </div>`).join('')}</div>
     <div class="row-actions"><button class="btn" data-finish>Finish setup</button></div>`);
   const el = sh.el;
-  on(el, 'click', '#tg button', (e, b) => el.querySelectorAll('#tg button').forEach(x => x.setAttribute('aria-pressed', x === b)));
+  on(el, 'click', '#tg button, #w-yr button, #w-hw button', (e, b) => b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)));
   el.querySelector('[data-finish]').onclick = async () => {
     const classes = [...el.querySelectorAll('.setup-class')].map(box => {
       const c = list[+box.dataset.i], [type, preset] = box.querySelector('select').value.split(':');
       return Object.assign({}, c, { include: box.querySelector('input[type=checkbox]').checked, short: box.querySelector('.two input').value.trim() || c.short, type, standards: preset ? { preset } : null });
     });
     const target = el.querySelector('#tg [aria-pressed="true"]').dataset.v;
+    const yrB = el.querySelector('#w-yr [aria-pressed="true"]'), hwB = el.querySelector('#w-hw [aria-pressed="true"]');
+    const profile = Object.assign({}, pf, { name: el.querySelector('#w-name').value.trim(), year: yrB ? yrB.dataset.v : (pf.year || '') });
+    const g = parseFloat(el.querySelector('#w-gpa').value), cr = parseInt(el.querySelector('#w-cr').value, 10);
+    const priorGpa = g > 0 && g <= 5 ? { gpa: g, credits: cr > 0 ? cr : 5 } : null;
     el.querySelector('[data-finish]').textContent = 'Setting up…';
     const { showLoader } = await import('../loader.js');
     const hide = showLoader(['Saving your classes', 'Reading assignments from Classroom', 'Reading your syllabi', 'Working out your grades', 'Finding tests on the way', 'Almost done']);
-    try { await api('setup.finish', { classes, target }); close(); location.reload(); }
+    try {
+      await api('settings.save', { patch: { nightBudget: hwB ? +hwB.dataset.v : 180 } });
+      await api('setup.finish', { classes, target, profile, priorGpa, terms: cur.terms || [], scheduleCalendars: cur.scheduleCalendars || [] });
+      close(); location.reload();
+    }
     catch (e) { hide(); toast('Setup failed: ' + e.message); el.querySelector('[data-finish]').textContent = 'Try again'; }
   };
 }
