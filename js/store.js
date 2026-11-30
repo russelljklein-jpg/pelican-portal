@@ -43,6 +43,15 @@ export function cleanName(n) {
   return out || String(n || '');
 }
 
+let prefTimer = null;
+function pushPrefs(wait = 1500) {
+  clearTimeout(prefTimer);
+  prefTimer = setTimeout(() => {
+    if (store.dev || !store.conn) return;
+    import('./api.js').then(m => m.ask('prefs.save', { prefs: store.prefs })).catch(() => {});
+  }, wait);
+}
+
 export const store = {
   snap: null,
   prefs: Object.assign({}, DEFAULT_PREFS, LS.get('prefs', {})),
@@ -54,8 +63,15 @@ export const store = {
   now() { return this.devNow ?? Date.now(); },
   setSnap(s) { this.snap = s; if (!this.dev) LS.set('snap', s); this.emit(); },
   /** Save without redrawing (for things the page already shows, like a group you just collapsed). */
-  savePrefsQuiet(p) { Object.assign(this.prefs, p); LS.set('prefs', this.prefs); },
-  savePrefs(p) { Object.assign(this.prefs, p); LS.set('prefs', this.prefs); applyLook(); this.emit(); },
+  savePrefsQuiet(p) { Object.assign(this.prefs, p, { _t: Date.now() }); LS.set('prefs', this.prefs); pushPrefs(); },
+  savePrefs(p) { Object.assign(this.prefs, p, { _t: Date.now() }); LS.set('prefs', this.prefs); applyLook(); this.emit(); pushPrefs(); },
+  /** Your look, colors and layout choices are kept in your account too, so they survive the browser clearing its storage
+   *  and follow you to other devices. Newest copy wins. */
+  mergePrefs(remote) {
+    if (remote && (remote._t || 0) > (this.prefs._t || 0)) {
+      this.prefs = Object.assign({}, DEFAULT_PREFS, remote); LS.set('prefs', this.prefs); applyLook(); this.emit();
+    } else if (!remote || (this.prefs._t || 0) > (remote._t || 0) || !this.prefs._t) { if (!this.prefs._t) this.prefs._t = 1; pushPrefs(0); }
+  },
   on(fn) { this.listeners.add(fn); return () => this.listeners.delete(fn); },
   emit() { this.listeners.forEach(f => f()); },
   cls(id) {

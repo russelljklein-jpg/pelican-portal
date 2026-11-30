@@ -63,7 +63,7 @@ function handle_(key, fn, a) {
 
 function route_(fn, a) {
   switch (fn) {
-    case 'ping': return { v: PP_VERSION, email: Session.getEffectiveUser().getEmail(), setup: !!settings_().classes.length };
+    case 'ping': return { v: PP_VERSION, email: Session.getEffectiveUser().getEmail(), setup: !!settings_().classes.length, uiPrefs: settings_().uiPrefs || null };
     case 'snapshot': return snapshot_(!!a.fresh);
     case 'sync': return sync_();
 
@@ -131,7 +131,8 @@ function route_(fn, a) {
     }
     case 'study.dismiss': { const t = settings_().tests || {}; t[a.testId] = 'dismissed'; saveSettings_({ tests: t }); return {}; }
 
-    case 'settings.get': { const S = settings_(); return { target: S.target, profile: S.profile, classes: S.classes, scale: S.scale, terms: S.terms, priorGpa: S.priorGpa, school: S.school, effortMins: S.effortMins, nightBudget: S.nightBudget, features: S.features, reminderLead: S.reminderLead, scheduleCalendars: S.scheduleCalendars }; }
+    case 'prefs.save': { const l = LockService.getUserLock(); l.waitLock(10000); try { SETTINGS_ = null; saveSettings_({ uiPrefs: a.prefs || {} }); } finally { l.releaseLock(); } return {}; }
+    case 'settings.get': { const S = settings_(); return { target: S.target, profile: S.profile, classes: S.classes, scale: S.scale, terms: S.terms, priorGpa: S.priorGpa, school: S.school, effortMins: S.effortMins, nightBudget: S.nightBudget, features: S.features, reminderLead: S.reminderLead, scheduleCalendars: S.scheduleCalendars, itemScores: S.itemScores || {} }; }
     case 'settings.save': {
       const allowed = ['target', 'profile', 'classes', 'scale', 'terms', 'priorGpa', 'school', 'effortMins', 'nightBudget', 'features', 'reminderLead', 'scheduleCalendars', 'itemScores'];
       const patch = {}; allowed.forEach(k => { if (k in (a.patch || {})) patch[k] = a.patch[k]; });

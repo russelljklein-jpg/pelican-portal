@@ -123,7 +123,7 @@ async function boot() {
     if (store.conn.mode === 'google') import('./google.js').then(g => g.loadGis()).catch(() => {});
     if (HOST === 'gas') refresh(false).then(snap => {     // one call: your saved copy shows instantly, this brings it up to date
       if (!snap.classes || !snap.classes.length) { hideSplashNow(); openClassWizard(ask); }
-      ask('ping').then(p => { store.conn.email = p.email; store.emit(); }).catch(() => {});
+      ask('ping').then(p => { store.conn.email = p.email; store.mergePrefs(p.uiPrefs); store.emit(); }).catch(() => {});
       if (snap.classes && snap.classes.length) import('./import.js').then(m => m.checkImport()).catch(() => {});
     }).catch(e => { hideSplashNow(); toast(e.message); });
     else refresh(false).then(() => flushQueue()).catch(e => {
@@ -135,7 +135,7 @@ async function boot() {
   const hideSplash = () => { const sp = document.getElementById('splash'); if (sp && store.snap) { sp.classList.add('out'); setTimeout(() => sp.remove(), 450); } };
   hideSplash(); store.on(hideSplash); store.on(navMeta);          // first-ever load waits for real data; later loads open instantly from the saved copy
   resumeFocus();
-  if (justConnected) ask('ping').then(p => { if (!p.setup) openClassWizard(ask); }).catch(() => {});
+  if (justConnected) ask('ping').then(p => { store.mergePrefs(p.uiPrefs); if (!p.setup) openClassWizard(ask); }).catch(() => {});
   if ('serviceWorker' in navigator && !store.dev && !HOST && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   document.addEventListener('click', e => { if (e.target.closest('[data-act="setup"]')) openSetup(); });
 }
