@@ -27,7 +27,8 @@ function api(fn, argsJson) {
   try {
     if (fn === 'setup.finish') { try { installTriggers_(); } catch (e) { console.log('triggers: ' + e); } }   // hourly sync + Sunday recap, as this student
     const r = route_(fn, a);
-    if (MUTATIONS[fn]) { invalidate_(); return JSON.stringify({ ok: true, result: r, snapshot: snapshot_(false) }); }
+    // Changes answer right away; the app already shows them and asks for a fresh snapshot a moment later.
+    if (MUTATIONS[fn]) { invalidate_(); return JSON.stringify({ ok: true, result: r, stale: fn !== 'setup.finish' }); }
     return JSON.stringify({ ok: true, result: r });
   } catch (e) {
     console.error(fn + ': ' + e.stack);

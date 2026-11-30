@@ -28,10 +28,15 @@ async function post(fn, args) {
   return j;
 }
 
+let later = null;
+/** After a burst of changes, pull one fresh snapshot (the Packer version answers changes without one, to stay fast). */
+function refreshSoon() { clearTimeout(later); later = setTimeout(() => refresh(false).catch(() => {}), 2500); }
+
 export async function call(fn, args = {}) {
   try {
     const j = await post(fn, args);
     if (j.snapshot) store.setSnap(j.snapshot);
+    else if (j.stale) refreshSoon();
     return j.result;
   } catch (e) {
     if (!google() && !gas() && (!navigator.onLine || e instanceof TypeError)) { const q = queue(); q.push({ fn, args, t: Date.now() }); saveQ(q); return { queued: true }; }
