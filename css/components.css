@@ -906,3 +906,5 @@ html[data-look="bold"] .avatar { color: var(--accent-ink); }
 .pf-stats span { font-size: var(--t-xs); color: var(--ink-2); }
 .pf-actions { display: grid; gap: 8px; margin-top: 8px; }
 .pf-actions .btn { justify-content: flex-start; text-decoration: none; }
+.sem { display: inline-block; margin-left: 8px; padding: 1px 6px; border-radius: 4px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink-2); font: 700 11px/1.5 var(--font); font-style: normal; vertical-align: 3px; letter-spacing: .02em; }
+.class-hero h1 .sem { font-size: 12px; vertical-align: 6px; }

@@ -23,6 +23,26 @@ export const THEMES = {
 
 const DEFAULT_PREFS = { checkShape: 'square', targets: {}, targetDefault: null, classColors: {}, filters: [], show: {}, askRating: true, theme: 'bold', mode: 'auto', accent: null, radius: null, density: null, font: null, photo: 'school', hints: {}, lastSeen: 0 };
 
+/** Semester from a Classroom name: "…Literature_S1-- (26-27)" -> 'S1'. */
+export function semOf(n) {
+  n = String(n || '');
+  if (/(^|[_\s-])S1(?![a-z0-9])|semester\s*1|\bfall\b/i.test(n)) return 'S1';
+  if (/(^|[_\s-])S2(?![a-z0-9])|semester\s*2|\bspring\b/i.test(n)) return 'S2';
+  return '';
+}
+/** Readable class name without Packer's section codes: "196-1: Adv-Eng: Modern Journeys_S2-- (26-27)" -> "Modern Journeys". */
+export function cleanName(n) {
+  const out = String(n || '')
+    .replace(/^\s*[\w-]*\d[\w-]*\s*:\s*/, '')
+    .replace(/^\s*[A-Za-z]{2,5}-[A-Za-z]{2,6}\s*:\s*/, '')
+    .replace(/\(\s*\d{2,4}\s*-\s*\d{2,4}\s*\)/g, '')
+    .replace(/[_\s-]+S[12](?![A-Za-z0-9])/g, '')
+    .replace(/--+/g, ' ').replace(/[_]+/g, ' ')
+    .replace(/^\s*[A-H]\s*-\s*Band\s+/i, '').replace(/^\s*[A-H]\s*-\s+/, '').replace(/\s+[A-H]\s*band\b/i, '')
+    .replace(/\s+/g, ' ').trim();
+  return out || String(n || '');
+}
+
 export const store = {
   snap: null,
   prefs: Object.assign({}, DEFAULT_PREFS, LS.get('prefs', {})),
@@ -39,9 +59,10 @@ export const store = {
   on(fn) { this.listeners.add(fn); return () => this.listeners.delete(fn); },
   emit() { this.listeners.forEach(f => f()); },
   cls(id) {
-    const c = (this.snap?.classes || []).find(c => c.id === id); if (!c) return { id, short: '', name: '', color: 'var(--ink-3)' };
+    const all = this.snap?.classes || [], c = all.find(c => c.id === id); if (!c) return { id, short: '', name: '', color: 'var(--ink-3)' };
     const mine = this.prefs.classColors && this.prefs.classColors[id];
-    return Object.assign({}, c, { color: classColor(mine || c.color), base: mine || c.color });
+    const sem = semOf(c.name), twin = sem && all.some(x => x.id !== c.id && x.short === c.short);
+    return Object.assign({}, c, { color: classColor(mine || c.color), base: mine || c.color, name: cleanName(c.name), sem, short: twin ? c.short + ' ' + sem : c.short });
   },
   /** Target letter for a class: your per-class choice, else your default, else what setup saved, else A. */
   target(id) {

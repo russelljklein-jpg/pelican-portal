@@ -1,5 +1,5 @@
 // Getting a student set up: their own backend copy (data stays in their Google account), then their classes.
-import { store, applyLook } from '../store.js';
+import { store, applyLook, cleanName, semOf } from '../store.js';
 import { sheet, close } from '../sheet.js';
 import { esc, on } from '../util.js';
 import { toast } from '../toast.js';
@@ -68,7 +68,7 @@ export async function openClassWizard(api) {
   const sh = sheet('Your classes', `<p class="note">We found these in Google Classroom. Turn off anything that isn't a class, and check how each one is graded.</p>
     <div class="field"><div class="label">Usual target grade</div><div class="seg" id="tg">${letters.map(l => `<button data-v="${l}" aria-pressed="${l === 'A'}">${l}</button>`).join('')}</div></div>
     <div class="field">${list.map((c, i) => `<div class="setup-class" data-i="${i}">
-      <label class="row1"><input type="checkbox" ${c.include ? 'checked' : ''}><span>${esc(c.name)}</span></label>
+      <label class="row1"><input type="checkbox" ${c.include ? 'checked' : ''}><span>${esc(cleanName(c.name))}${semOf(c.name) ? `<i class="sem">${semOf(c.name)}</i>` : ''}</span></label>
       <div class="two"><input class="text-input" value="${esc(c.short)}" aria-label="Short name"><select class="text-input" aria-label="How it's graded">${types.map(([v, n]) => `<option value="${v}" ${(c.type === 'standards' ? 'standards:' + (c.standards.preset === 'packer-spanish' ? 'packer-language' : c.standards.preset) : c.type) === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
       ${c.detectedCategories && c.detectedCategories.length ? `<p class="note" style="margin:0">Categories from Classroom: ${c.detectedCategories.map(x => esc(x.name) + (x.weight ? ' ' + Math.round(x.weight * 100) + '%' : '')).join(', ')}</p>` : ''}
     </div>`).join('')}</div>

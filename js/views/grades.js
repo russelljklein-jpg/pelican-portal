@@ -33,7 +33,7 @@ export function renderGrades(el) {
       <div class="class-list">${s.classes.map(c => {
         const k = store.cls(c.id);
         return `<button class="class-row" data-class="${esc(c.id)}" style="--c:${esc(k.color)}">
-          <span class="cr-main"><span class="cr-name">${esc(c.name)}</span><span class="cr-sub">${c.pct != null ? pct(c.pct) + ', ' : ''}target ${esc(store.target(c.id))}</span>${trend(c)}</span>
+          <span class="cr-main"><span class="cr-name">${esc(k.name)}${k.sem ? `<i class="sem">${k.sem}</i>` : ''}</span><span class="cr-sub">${c.pct != null || c.letter ? (c.pct != null ? pct(c.pct) + ', ' : '') + 'target ' + esc(store.target(c.id)) : esc(blankWhy(c, k))}</span>${trend(c)}</span>
           <span class="cr-letter">${esc(c.letter || '–')}</span>${icon('chevron', 'chev-r')}
         </button>`;
       }).join('')}</div>
@@ -65,11 +65,20 @@ function closeClass() {
   store.savePrefs({ hints: Object.assign({}, store.prefs.hints, { openClass: null }) });
 }
 
+/** Why a class has no grade yet, in plain words. */
+function blankWhy(c, k) {
+  const graded = (c.items || []).some(w => w.score != null);
+  if (k.sem === 'S2' && !graded && new Date().getMonth() >= 7) return 'Second semester. Starts in January';
+  if (c.type === 'standards') return 'Grades come from skill levels. Tap to add yours';
+  if (c.type === 'letter') return 'Letter from your teacher. Tap to enter it';
+  return graded ? 'Not enough graded work yet' : 'No grades posted in Classroom yet';
+}
+
 function classPage(c) {
   const k = store.cls(c.id);
   const head = `<div class="page-bar"><button class="iconbtn" data-back aria-label="Back to grades">${icon('chevron', 'back')}</button><span>${esc(c.short)}</span>
     ${c.link ? `<a class="iconbtn" href="${esc(c.link)}" target="_blank" rel="noopener" aria-label="Open in Classroom">${icon('out')}</a>` : ''}</div>
-    <header class="class-hero" style="--c:${esc(k.color)}"><div><h1>${esc(c.name)}</h1><p>${esc(typeNote(c))}</p>
+    <header class="class-hero" style="--c:${esc(k.color)}"><div><h1>${esc(k.name)}${k.sem ? `<i class="sem">${k.sem === 'S1' ? 'Semester 1' : 'Semester 2'}</i>` : ''}</h1><p>${esc(typeNote(c))}</p>
       <label class="target-pick">Target <select data-target>${store.snap.scale.slice(0, 7).map(x => `<option ${x[0] === store.target(c.id) ? 'selected' : ''}>${x[0]}</option>`).join('')}</select></label></div>
       <div class="big-grade"><b>${esc(c.letter || '–')}</b>${c.pct != null ? `<span>${pct(c.pct, 2)}</span>` : ''}</div></header>`;
   if (c.type === 'standards') return head + standardsBody(c);
