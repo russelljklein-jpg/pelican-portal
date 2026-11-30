@@ -1,6 +1,6 @@
 // Calendar: "What's due when, and when will I do it?"
-// Week view (each day's assignments) and Month view (which classes have work each day), then a day planner:
-// classes, due times, your planned work, and suggested work times you can add.
+// One flow: pick a day (a week strip, or the month grid), then that day's panel shows what's due and the
+// hour-by-hour plan: classes, due times, your planned work, and suggested work times you can add.
 import { withSignIn } from '../google.js';
 import { store } from '../store.js';
 import { call } from '../api.js';
@@ -32,22 +32,21 @@ function classesWithWork(s, k) {
   return Object.values(by).sort((a, b) => b.test - a.test || b.mins - a.mins);
 }
 
-function weekView(s, now) {
+/** One row of seven days: how busy each is, and what's due. Tap a day to see it below. */
+function weekStrip(s, now) {
   const base = day0(new Date(sel + 'T12:00').getTime()), dow = (new Date(base).getDay() + 6) % 7, mon = base - dow * DAY, budget = s.today.budget || 180;
   let h = '';
   for (let i = 0; i < 7; i++) {
     const ms = mon + i * DAY, k = ymd(ms), d = dueOn(s, k), m = d.tasks.reduce((a, t) => a + t.mins, 0), L = load(m, budget);
-    const cyc = s.cycle && s.cycle[k];
-    h += `<div class="wk-day${k === sel ? ' sel' : ''}${ms < day0(now) ? ' past' : ''}">
-      <button class="wk-head" data-day="${k}"><span class="d1">${k === ymd(now) ? 'Today' : weekday(ms)}</span><span class="ddate">${new Date(ms).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}${cyc ? ', Day ' + cyc : ''}</span>
-        <span class="wk-load">${m ? `<span class="meter sm" data-l="${L.level}"><i></i><i></i><i></i><i></i></span>${mins(m)} due` : ''}</span></button>
-      ${d.tests.map(x => `<div class="wk-item test" style="--c:${esc(store.cls(x.cls).color)}"><span><b>${esc(store.cls(x.cls).short)} test</b> ${esc(x.title)}</span>${x.at ? `<time>${clockShort(x.at)}</time>` : ''}</div>`).join('')}
-      ${d.tasks.map(t => `<button class="wk-item${t.test ? ' test' : ''}" data-open="${esc(t.id)}" style="--c:${esc(store.cls(t.cls).color)}"><span><b>${esc(store.cls(t.cls).short)}</b> ${esc(t.label)}</span><time>${t.time ? t.time.replace(':00 ', ' ') : ''}</time></button>`).join('')}
-      ${!d.tasks.length && !d.tests.length ? '<p class="wk-none">Nothing due</p>' : ''}
-    </div>`;
+    const n = d.tasks.length, test = d.tests.length || d.tasks.some(t => t.test), cyc = s.cycle && s.cycle[k];
+    h += `<button class="ws-day${k === sel ? ' sel' : ''}${k === ymd(now) ? ' today' : ''}${ms < day0(now) ? ' past' : ''}" data-day="${k}" aria-pressed="${k === sel}" aria-label="${weekday(ms)}: ${n ? plural(n, 'thing') + ' due' : 'nothing due'}${test ? ', test' : ''}">
+      <span class="ws-wd">${new Date(ms).toLocaleDateString('en-US', { weekday: 'short' })}</span><b>${new Date(ms).getDate()}</b>
+      <span class="ws-cyc">${cyc ? 'D' + cyc : '&nbsp;'}</span>
+      <span class="ws-bar" data-l="${m ? L.level : 0}"></span>
+      <span class="ws-n${test ? ' test' : ''}">${test ? 'Test' : n ? n + ' due' : '&nbsp;'}</span></button>`;
   }
-  return `<div class="wk-nav"><button class="iconbtn" data-wk="-1" aria-label="Previous week">${icon('chevron', 'back')}</button><span>Week of ${new Date(mon).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span><button class="iconbtn" data-wk="1" aria-label="Next week">${icon('chevron')}</button></div>
-    <div class="wk">${h}</div>`;
+  return `<div class="cal-nav"><button class="iconbtn" data-wk="-1" aria-label="Previous week">${icon('chevron', 'back')}</button><span>Week of ${new Date(mon).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span><button class="iconbtn" data-wk="1" aria-label="Next week">${icon('chevron')}</button></div>
+    <div class="ws" role="group" aria-label="Days this week">${h}</div>`;
 }
 
 function monthView(s, now) {
@@ -86,45 +85,62 @@ function planner(s, now) {
   sug.forEach(g => { const t = byId[g.id], c = store.cls(t.cls), hh = g.mins / 60 * PX - 2; ev.push(`<div class="pl-ev pl-sug${short(hh)}${wide(g.start, g.start + g.mins * 6e4)}" style="top:${top(g.start)}px;height:${hh}px;--c:${esc(c.color)}"><b>${esc(t.label)}</b><small>${clockShort(g.start)}, ${mins(g.mins)}</small>
     <span class="sug-acts"><button data-sug-add="${esc(g.id)}" data-at="${g.start}" data-m="${g.mins}">Add</button><button data-sug-no="${esc(g.id)}" aria-label="Don't suggest this today">${icon('close')}</button></span></div>`); });
   const nowLine = k === ymd(now) ? `<div class="pl-now" style="top:${top(now)}px"></div>` : '';
-  const untimed = due.filter(t => !t.at && !t.time);
-  const tray = s.tasks.filter(t => !t.done && !t.block && (t.due != null && t.due >= ms0) && t.due <= ms0 + 7 * DAY).slice(0, 12);
-  return `${untimed.length ? `<div class="due-strip"><b>Due ${k === ymd(now) ? 'today' : weekday(ms0)}</b>${untimed.map(t => `<button data-open="${esc(t.id)}" style="--c:${esc(store.cls(t.cls).color)}">${esc(store.cls(t.cls).short)}: ${esc(t.label)}</button>`).join('')}</div>` : ''}
-    <details class="tray"${picking ? ' open' : ''}><summary>Plan a task yourself</summary>
-      <p class="note">${picking ? 'Now tap a time on the calendar.' : 'Tap a task, then tap a time.'}</p>
-      <div class="chips">${tray.map(t => `<button class="pchip${picking === t.id ? ' on' : ''}" data-pick="${esc(t.id)}" style="--c:${esc(store.cls(t.cls).color)}"><i class="dot"></i>${esc(t.label)}<small>${mins(t.mins)}</small></button>`).join('') || '<span class="note">Nothing left to plan this week.</span>'}</div></details>
-    <div class="planner${picking ? ' picking' : ''}" style="height:${(H1 - H0) * PX + 10}px">${hours.join('')}${ev.join('')}${nowLine}</div>`;
+  return `<div class="planner" style="height:${(H1 - H0) * PX + 10}px">${hours.join('')}${ev.join('')}${nowLine}</div>`;
 }
 /** 3-4 letters that still read as the class: Precalc -> Prec, History -> Hist, ISR -> ISR. */
 const SHORT = { precalc: 'Prec', history: 'Hist', english: 'Eng', spanish: 'Span', french: 'Fren', video: 'Vid', biology: 'Bio', chemistry: 'Chem', chem: 'Chem', physics: 'Phys', calc: 'Calc', algebra: 'Alg', 'sci research': 'ISR' };
 const abbr = s => s.length <= 4 ? s : SHORT[s.toLowerCase()] || s.slice(0, 4);
-function dayTabs(s, now) {
-  const base = new Date(sel + 'T12:00').getTime(), dow = (new Date(base).getDay() + 6) % 7, mon = day0(base) - dow * DAY;
-  let h = '';
-  for (let i = 0; i < 7; i++) { const ms = mon + i * DAY, k = ymd(ms), n = s.tasks.filter(t => !t.done && t.block && ymd(t.block) === k).length;
-    h += `<button data-day="${k}" data-stay aria-pressed="${k === sel}">${new Date(ms).toLocaleDateString('en-US', { weekday: 'short' })}<b>${new Date(ms).getDate()}</b><small>${n ? n + ' planned' : '&nbsp;'}</small></button>`; }
-  return `<div class="day-tabs" role="group" aria-label="Plan another day this week">${h}</div>`;
-}
 const minutesOf = t => { const m = /^(\d{1,2}):(\d{2})\s*([AP]M)$/i.exec(t || ''); return m ? ((+m[1]) % 12 + (/p/i.test(m[3]) ? 12 : 0)) * 60 + +m[2] : 0; };
+
+/** The selected day: everything due, then the hour-by-hour plan. */
+function dayPanel(s, now) {
+  const selMs = new Date(sel + 'T12:00').getTime(), ms0 = day0(selMs), cyc = s.cycle && s.cycle[sel], d = dueOn(s, sel);
+  const m = d.tasks.reduce((a, t) => a + t.mins, 0);
+  const unplanned = s.tasks.filter(t => !t.done && !t.block && t.due != null && t.due >= ms0 && t.due <= ms0 + 7 * DAY).slice(0, 10);
+  const dueRows = d.tests.map(x => `<div class="dl-row test" style="--c:${esc(store.cls(x.cls).color)}"><b>${esc(store.cls(x.cls).short)}</b><span>Test: ${esc(x.title)}</span><time>${x.at ? clockShort(x.at) : ''}</time></div>`).join('')
+    + d.tasks.map(t => `<button class="dl-row${t.test ? ' test' : ''}" data-open="${esc(t.id)}" style="--c:${esc(store.cls(t.cls).color)}"><b>${esc(store.cls(t.cls).short)}</b><span>${esc(t.label)}</span><time>${t.time ? t.time.replace(':00 ', ' ') : mins(t.mins)}</time></button>`).join('');
+  return `<section class="day-panel">
+    <div class="dp-head"><h2>${sel === ymd(now) ? 'Today' : weekday(selMs)}<span class="ddate"> ${new Date(selMs).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}${cyc ? ', Day ' + cyc : ''}</span></h2>
+      ${sel !== ymd(now) ? '<button class="btn quiet small" data-mo="0">Today</button>' : ''}</div>
+    <h3 class="dp-h">Due${m ? ` <span>about ${mins(m)} of work</span>` : ''}</h3>
+    <div class="dl">${dueRows || '<p class="wk-none">Nothing due this day.</p>'}</div>
+    <div class="dp-plan"><h3 class="dp-h">Plan</h3>
+      <button class="btn quiet small" data-plan-open aria-expanded="${!!picking}">${icon('plus')} Plan work</button></div>
+    ${picking ? `<div class="plan-pick"><p class="note">Tap a task. It goes into the next free time on this day, and you can drag it from there.</p>
+      <div class="chips">${unplanned.map(t => `<button class="pchip" data-pick="${esc(t.id)}" style="--c:${esc(store.cls(t.cls).color)}"><i class="dot"></i>${esc(t.label)}<small>${mins(t.mins)}</small></button>`).join('') || '<span class="note">Everything due this week is already planned.</span>'}</div></div>` : ''}
+    ${planner(s, now)}
+    <p class="note pl-tip">Drag a block to move it, drag its bottom edge to change how long, tap it to edit. Swipe left or right for the next day.</p>
+    <div class="push"><button class="btn" data-push>${icon('sync')} Update Google Calendar</button><p class="note">Copies your planned work into a "Pelican Portal" calendar in your Google account, with a 5 minute alert.</p></div>
+  </section>`;
+}
+
+/** Next free 15-minute slot on the selected day that fits the task (after school, before 11 PM). */
+function nextFree(s, t, now) {
+  const ms0 = new Date(sel + 'T00:00').getTime(), len = (t.mins || 30) * 6e4;
+  const busy = s.blocks.filter(b => !b.a && ymd(b.s) === sel).map(b => [b.s, b.e])
+    .concat(s.tasks.filter(x => !x.done && x.block && ymd(x.block) === sel).map(x => [x.block, x.block + (x.mins || 30) * 6e4])).sort((a, b) => a[0] - b[0]);
+  const lastClass = busy.length ? Math.max(...s.blocks.filter(b => !b.a && ymd(b.s) === sel).map(b => b.e).concat(ms0 + 15.5 * 36e5)) : ms0 + 15.5 * 36e5;
+  let at = Math.max(lastClass, sel === ymd(now) ? Math.ceil(now / 9e5) * 9e5 : 0, ms0 + 7 * 36e5);
+  for (let i = 0; i < 80 && at + len <= ms0 + 23 * 36e5; i++) {
+    const hit = busy.find(b => b[0] < at + len && b[1] > at);
+    if (!hit) return at;
+    at = Math.ceil(hit[1] / 9e5) * 9e5;
+  }
+  return ms0 + 19 * 36e5;
+}
 
 export function renderCalendar(el) {
   const s = store.snap; if (!s) return;
   const now = store.now();
   sel = sel || ymd(now);
   if (!month) { const d = new Date(now); month = new Date(d.getFullYear(), d.getMonth(), 1).getTime(); }
-  const selMs = new Date(sel + 'T12:00').getTime(), cyc = s.cycle && s.cycle[sel];
   el.innerHTML = `
     <header class="hero"><div class="page-head"><h1>Calendar</h1><div class="sub">What's due, and when you'll do it</div></div></header>
-    <div class="section first">
+    <div class="section first cal-top">
       <div class="seg view-seg" role="group" aria-label="View"><button data-mode="week" aria-pressed="${mode() === 'week'}">Week</button><button data-mode="month" aria-pressed="${mode() === 'month'}">Month</button></div>
-      ${mode() === 'week' ? weekView(s, now) : monthView(s, now)}
+      ${mode() === 'week' ? weekStrip(s, now) : monthView(s, now)}
     </div>
-    <section class="section">
-      <div class="sel-head"><div><h2>${sel === ymd(now) ? 'Today' : weekday(selMs)}<span class="ddate"> ${new Date(selMs).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}${cyc ? ', Day ' + cyc : ''}</span></h2></div>
-        <button class="btn quiet small" data-mo="0">Jump to today</button></div>
-      ${dayTabs(s, now)}
-      ${planner(s, now)}
-      <div class="push"><button class="btn" data-push>${icon('sync')} Update Google Calendar</button><p class="note">Copies your planned work into a “Pelican Portal” calendar in your Google account, with a 5 minute alert. Run it again any time to match changes.</p></div>
-    </section>`;
+    ${dayPanel(s, now)}`;
 }
 
 function placeAt(el, clientY, id) {
@@ -135,25 +151,24 @@ function placeAt(el, clientY, id) {
 }
 
 export function bindCalendar(el) {
-  on(el, 'click', '[data-day], [data-mo], [data-wk], [data-mode], [data-pick], [data-unplan], [data-push], [data-open], [data-sug-add], [data-sug-no], .pl-ev.cls, .pl-ev.pl-task, .planner', (e, b) => {
+  on(el, 'click', '[data-day], [data-mo], [data-wk], [data-mode], [data-pick], [data-plan-open], [data-unplan], [data-push], [data-open], [data-sug-add], [data-sug-no], .pl-ev.cls, .pl-ev.pl-task, .planner', (e, b) => {
     if (b.dataset.mode) { store.savePrefs({ calMode: b.dataset.mode }); return; }
-    if (b.dataset.day) {
-      const stay = b.hasAttribute('data-stay'); sel = b.dataset.day; picking = null;
-      const y = scrollY; renderCalendar(el);
-      if (stay) scrollTo(0, y); else el.querySelector('.sel-head').scrollIntoView({ behavior: 'smooth', block: 'start' });
-      return;
-    }
+    if (b.dataset.day) { sel = b.dataset.day; picking = null; const y = scrollY; renderCalendar(el); scrollTo(0, y); el.querySelector('.day-panel').classList.add('swap'); return; }
     if (b.dataset.wk) { sel = ymd(new Date(sel + 'T12:00').getTime() + +b.dataset.wk * 7 * DAY); renderCalendar(el); return; }
     if (b.dataset.mo != null) {
       const d = new Date(month);
-      if (b.dataset.mo === '0') { const n = new Date(store.now()); month = new Date(n.getFullYear(), n.getMonth(), 1).getTime(); sel = ymd(store.now()); }
+      if (b.dataset.mo === '0') { const n = new Date(store.now()); month = new Date(n.getFullYear(), n.getMonth(), 1).getTime(); sel = ymd(store.now()); const y = scrollY; renderCalendar(el); scrollTo(0, y); return; }
       else month = new Date(d.getFullYear(), d.getMonth() + +b.dataset.mo, 1).getTime();
       renderCalendar(el); return;
     }
     if (b.dataset.open) { openEdit(b.dataset.open); return; }
     if (b.dataset.sugAdd) { fresh = b.dataset.sugAdd; T.update(b.dataset.sugAdd, { block: +b.dataset.at, mins: +b.dataset.m }); toast(`Planned for ${clock(+b.dataset.at)}`); setTimeout(() => fresh = null, 600); return; }
     if (b.dataset.sugNo) { const d = Object.assign({}, store.prefs.dismissSug); d[sel] = (d[sel] || []).concat(b.dataset.sugNo); store.savePrefs({ dismissSug: d }); return; }
-    if (b.dataset.pick) { picking = picking === b.dataset.pick ? null : b.dataset.pick; renderCalendar(el); return; }
+    if (b.dataset.pick) {
+      const t = store.snap.tasks.find(x => x.id === b.dataset.pick), at = nextFree(store.snap, t, store.now());
+      picking = null; fresh = t.id; T.update(t.id, { block: at }); toast(`Planned ${clock(at)}. Drag it to change.`); setTimeout(() => fresh = null, 600); return;
+    }
+    if (b.hasAttribute('data-plan-open')) { picking = !picking; const y = scrollY; renderCalendar(el); scrollTo(0, y); return; }
     if (b.hasAttribute('data-unplan')) { e.stopPropagation(); T.update(b.closest('[data-plan]').dataset.plan, { block: null }); return; }
     if (b.hasAttribute('data-push')) {
       b.disabled = true;
@@ -163,7 +178,7 @@ export function bindCalendar(el) {
     }
     if (b.classList.contains('cls')) { if (b.dataset.cls) { location.hash = '#grades'; setTimeout(() => openClass(b.dataset.cls), 50); } return; }
     if (b.classList.contains('pl-task')) return;
-    if (b.classList.contains('planner') && picking) { const id = picking; picking = null; placeAt(el, e.clientY, id); }
+
   });
   let sx = null, sy = 0;
   el.addEventListener('touchstart', e => { if (e.target.closest('.planner') && !e.target.closest('[data-move],[data-resize]')) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; } }, { passive: true });
@@ -171,6 +186,7 @@ export function bindCalendar(el) {
     if (sx == null) return; const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
     if (Math.abs(dx) < 60 || Math.abs(dy) > 40) return;
     sel = ymd(new Date(sel + 'T12:00').getTime() + (dx < 0 ? DAY : -DAY)); const y = scrollY; renderCalendar(el); scrollTo(0, y);
+    const p = el.querySelector('.day-panel'); p.classList.add(dx < 0 ? 'from-r' : 'from-l');
   });
   el.addEventListener('pointerdown', e => {
     const rz = e.target.closest('[data-resize]');
