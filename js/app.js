@@ -105,7 +105,11 @@ async function boot() {
     store.setSnap(s);
   } else {
     const cached = store.cachedSnap(); if (cached) store.setSnap(cached);
-    refresh(false).then(() => flushQueue()).catch(() => {});
+    if (store.conn.mode === 'google') import('./google.js').then(g => g.loadGis()).catch(() => {});
+    refresh(false).then(() => flushQueue()).catch(e => {
+      if (e && e.needSignIn && !store.snap) { store.conn = null; store.dev = true; fetch('dev/fixture.json').then(r => r.json()).then(s => { store.devNow = s.at; store.setSnap(s); openSetup(); }); }
+      else if (e && e.needSignIn) { store.stale = true; store.emit(); }
+    });
   }
   route();
   const hideSplash = () => { const sp = document.getElementById('splash'); if (sp && store.snap) { sp.classList.add('out'); setTimeout(() => sp.remove(), 450); } };

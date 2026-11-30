@@ -6,9 +6,14 @@ const QKEY = 'pp.queue';
 const queue = () => { try { return JSON.parse(localStorage.getItem(QKEY) || '[]'); } catch { return []; } };
 const saveQ = q => localStorage.setItem(QKEY, JSON.stringify(q));
 
+const google = () => store.conn && store.conn.mode === 'google';
+let localMod = null;
+const L = () => localMod || (localMod = import('./local.js'));
+
 async function post(fn, args) {
   if (store.dev) return { ok: true, result: {}, dev: true };
   if (!store.conn) throw new Error('Not connected');
+  if (google()) return (await L()).local(fn, args);
   const r = await fetch(store.conn.u, { method: 'POST', body: JSON.stringify({ key: store.conn.k, fn, args }), redirect: 'follow' });
   const j = await r.json();
   if (!j.ok) throw new Error(j.error || 'Request failed');
@@ -21,14 +26,22 @@ export async function call(fn, args = {}) {
     if (j.snapshot) store.setSnap(j.snapshot);
     return j.result;
   } catch (e) {
-    if (!navigator.onLine || e instanceof TypeError) { const q = queue(); q.push({ fn, args, t: Date.now() }); saveQ(q); return { queued: true }; }
+    if (!google() && (!navigator.onLine || e instanceof TypeError)) { const q = queue(); q.push({ fn, args, t: Date.now() }); saveQ(q); return { queued: true }; }
     throw e;
   }
 }
 
 export async function refresh(fresh) {
   if (store.dev) return store.snap;
+  if (google() && !fresh) {                 // open fast from what's on the device, then fetch new data if signed in and it's been a while
+    const m = await L(); const { tokenValid } = await import('./google.js');
+    const stale = Date.now() - m.lastFetch() > 30 * 60e3;
+    const j = await post(stale && tokenValid() ? 'sync' : 'snapshot', {});
+    store.setSnap(j.result); store.stale = stale && !tokenValid();
+    return j.result;
+  }
   const j = await post('snapshot', { fresh: !!fresh });
+  store.stale = false;
   store.setSnap(j.result);
   return j.result;
 }

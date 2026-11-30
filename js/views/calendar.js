@@ -1,6 +1,7 @@
 // Calendar: "What's due when, and when will I do it?"
 // Week view (each day's assignments) and Month view (which classes have work each day), then a day planner:
 // classes, due times, your planned work, and suggested work times you can add.
+import { withSignIn } from '../google.js';
 import { store } from '../store.js';
 import { call } from '../api.js';
 import { icon } from '../icons.js';
@@ -156,7 +157,8 @@ export function bindCalendar(el) {
     if (b.hasAttribute('data-unplan')) { e.stopPropagation(); T.update(b.closest('[data-plan]').dataset.plan, { block: null }); return; }
     if (b.hasAttribute('data-push')) {
       b.disabled = true;
-      call('calendar.push').then(r => toast(store.dev ? 'In the preview nothing is sent. With your account, this updates Google Calendar.' : r && r.total != null ? `Google Calendar updated: ${r.total} planned` : 'Saved. It will sync when you\'re online.')).finally(() => b.disabled = false);
+      const g = store.conn && store.conn.mode === 'google';
+      (g ? withSignIn(store.conn.email) : Promise.resolve()).then(() => call('calendar.push')).then(r => toast(store.dev ? 'In the preview nothing is sent. With your account, this updates Google Calendar.' : r && r.total != null ? `Google Calendar updated: ${r.total} planned` : 'Saved. It will sync when you\'re online.')).catch(e => toast(e.message)).finally(() => b.disabled = false);
       return;
     }
     if (b.classList.contains('cls')) { if (b.dataset.cls) { location.hash = '#grades'; setTimeout(() => openClass(b.dataset.cls), 50); } return; }

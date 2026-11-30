@@ -863,3 +863,11 @@ html[data-look="glass"] .tab-ind::before { width: calc(100% - 4px); margin: 0 au
   .t-title { -webkit-line-clamp: 1; display: block; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
   .task.open .t-title { white-space: normal; }
 }
+
+/* Sign in with Google */
+.setup-facts { margin: 6px 0 16px; padding: 0; list-style: none; display: grid; gap: 10px; font-size: var(--t-sm); color: var(--ink-2); line-height: 1.45; }
+.setup-facts b { color: var(--ink); }
+.g-btn { width: 100%; justify-content: center; gap: 10px; background: #fff !important; color: #1f1f1f !important; box-shadow: inset 0 0 0 1px #747775; font-weight: 600; min-height: 46px; border-radius: 999px; }
+html[data-mode="dark"] .g-btn { background: #131314 !important; color: #e3e3e3 !important; box-shadow: inset 0 0 0 1px #8e918f; }
+.g-btn svg { flex: none; }
+.small-print { font-size: var(--t-xs); margin-top: 12px; }

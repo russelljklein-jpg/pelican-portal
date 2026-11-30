@@ -16,6 +16,7 @@ import { openClass } from './grades.js';
 import { neededScore_ } from '../lib/grades.js';
 import { startFocus } from './focus.js';
 import { sheet, close } from '../sheet.js';
+import { withSignIn } from '../google.js';
 
 let introDone = false;
 const shutMap = () => Object.assign({ done: 1, 'w:later': 1 }, store.prefs.hints.shut);
@@ -300,7 +301,7 @@ function hero(s, now) {
   return `<header class="hero"><div class="page-head"><h1>${weekday(now)}</h1>
       <div class="sub">${new Date(now).toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}${cyc ? `, ${cyc}` : ''}</div></div>
     <p class="summary">${line}</p>
-    <button class="updated" data-act="sync" aria-label="Check for updates">${icon('sync')}<span>${s.at ? 'Updated ' + ago(s.at, store.dev ? s.at : Date.now()) : 'Not synced yet'}</span></button>
+    <button class="updated" data-act="sync" aria-label="Check for updates">${icon('sync')}<span>${store.stale ? 'Updated ' + ago(s.at, Date.now()) + '. Tap to update' : s.at ? 'Updated ' + ago(s.at, store.dev ? s.at : Date.now()) : 'Not synced yet'}</span></button>
   </header>`;
 }
 
@@ -355,7 +356,14 @@ export function bindToday(el) {
     if (act === 'balance') openBalance();
     if (act === 'collapse') toggleCollapse(b);
     if (act === 'fcolor') pickFolderColor(b.dataset.name);
-    if (act === 'sync') { b.classList.add('spin'); refresh(true).then(() => toast('Up to date')).catch(e => toast(store.dev ? 'Preview uses sample data' : 'Couldn\'t reach your backend. Showing the last copy.')).finally(() => b.classList.remove('spin')); }
+    if (act === 'sync') {
+      const g = store.conn && store.conn.mode === 'google';
+      const auth = g ? withSignIn(store.conn.email) : Promise.resolve();      // a tap, so Google's popup is allowed
+      b.classList.add('spin');
+      auth.then(() => refresh(true)).then(() => toast('Up to date'))
+        .catch(e => toast(store.dev ? 'Preview uses sample data' : g ? e.message : 'Couldn\'t reach your backend. Showing the last copy.'))
+        .finally(() => b.classList.remove('spin'));
+    }
     if (act === 'plan') store.savePrefs({ hints: Object.assign({}, store.prefs.hints, { testOpen: b.dataset.test }) });
     if (act === 'study-yes' || act === 'study-no') {
       const tid = b.closest('[data-test]').dataset.test, test = store.snap.tests.find(t => t.id === tid);

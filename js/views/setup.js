@@ -3,6 +3,7 @@ import { store, applyLook } from '../store.js';
 import { sheet, close } from '../sheet.js';
 import { esc, on } from '../util.js';
 import { toast } from '../toast.js';
+import { signIn, signInReady, loadGis, signOut } from '../google.js';
 
 export const TEMPLATE_URL = 'https://docs.google.com/spreadsheets/d/TEMPLATE_ID/copy';   // set at hosting time
 
@@ -24,19 +25,38 @@ export function demoBanner() {
 }
 
 export function openSetup() {
-  sheet('Set up Pelican Portal', `
-    <p class="note">Pelican Portal runs on your own copy, inside your Packer Google account. Your grades never go anywhere else, and nobody else can see them.</p>
-    <ol class="steps">
-      <li><span><b>Copy the Pelican Portal sheet.</b> <a href="${TEMPLATE_URL}" target="_blank" rel="noopener">Open the template</a> and choose Make a copy.</span></li>
-      <li><span><b>In your copy, choose Pelican Portal, then 1. Set up.</b> Google asks you to allow access to Classroom, Calendar and Docs. That's what lets it read your assignments, grades and schedule.</span></li>
-      <li><span><b>Choose Extensions, then Apps Script, then Deploy, then New deployment.</b> Pick Web app. Set Execute as to Me and Who has access to Anyone, then Deploy. "Anyone" only means the app can reach it; it still needs your private key.</span></li>
-      <li><span><b>Back in the sheet, choose Pelican Portal, then 2. Connect phone.</b> Tap Email it to me, then open that email on your phone.</span></li>
-      <li><span><b>On your phone, tap Share, then Add to Home Screen.</b> That makes it an app with its own icon that works offline.</span></li>
-    </ol>
-    <div class="field"><label for="cl">Or paste your connect link here</label><input class="text-input" id="cl" placeholder="https://…#connect=…"></div>
-    <div class="row-actions"><button class="btn" data-go>Connect</button></div>`);
-  const el = document.querySelector('.sheet');
-  el.querySelector('[data-go]').onclick = () => { const v = el.querySelector('#cl').value.trim(); if (readConnectLink(v.slice(v.indexOf('#')))) { close(); location.reload(); } };
+  loadGis().catch(() => {});
+  const sh0 = sheet('Set up Pelican Portal', `
+    <p class="note">Sign in with your Packer Google account. Pelican Portal reads your Google Classroom work and grades and your school calendar, then helps you plan.</p>
+    <ul class="setup-facts">
+      <li><b>Your data stays yours.</b> It's saved in a hidden spot in your own Google Drive. Nobody else can see it, including whoever made this app.</li>
+      <li><b>Read-only for school stuff.</b> It never changes anything in Classroom. The only thing it ever adds is a "Pelican Portal" calendar, and only when you tap Update Google Calendar.</li>
+      <li><b>Takes about 2 minutes.</b> Sign in, check your classes, done.</li>
+    </ul>
+    ${signInReady() ? `<button class="btn g-btn" data-google><svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.72A5.4 5.4 0 0 1 3.68 9c0-.6.1-1.18.29-1.72V4.95H.96A9 9 0 0 0 0 9c0 1.45.35 2.83.96 4.05l3.01-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58A9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"/></svg>Sign in with Google</button>`
+      : `<p class="note"><b>Sign-in isn't switched on yet.</b> It will be soon. For now you can look around with sample data.</p>`}
+    <p class="note small-print">On a phone: after signing in, tap Share, then Add to Home Screen, so it opens like an app.</p>`);
+  const el = sh0.el;
+  const b = el.querySelector('[data-google]'); if (!b) return;
+  b.onclick = () => {
+    b.disabled = true; b.lastChild.textContent = 'Signing in…';
+    signIn().then(async () => {                      // signIn() runs first, inside the tap, so Google's popup can open
+      const L = await import('../local.js');
+      const u = await L.startSession();
+      store.conn = { mode: 'google', email: u.email }; store.dev = false; localStorage.setItem('pp.conn', JSON.stringify(store.conn));
+      const { ask } = await import('../api.js');
+      const p = await ask('ping');
+      close();
+      if (p.setup) { toast('Welcome back. Loading your classes.'); setTimeout(() => location.reload(), 600); }
+      else setTimeout(() => openClassWizard(ask), 350);
+    }).catch(e => { toast(e.message); b.disabled = false; b.lastChild.textContent = 'Sign in with Google'; });
+  };
+}
+
+/** Signs out on this device. Your data stays in your Google Drive for next time. */
+export async function signOutHere() {
+  try { const L = await import('../local.js'); await L.endSession(true); } catch {}
+  signOut(); localStorage.removeItem('pp.conn'); localStorage.removeItem('pp.snap'); location.reload();
 }
 
 /** After connecting: confirm classes, how each is graded, and targets. */
@@ -45,7 +65,7 @@ export async function openClassWizard(api) {
   try { list = await api('setup.courses'); } catch (e) { toast('Couldn\'t load your classes: ' + e.message); return; }
   const types = [['weighted', 'Weighted categories'], ['points', 'Total points'], ['standards:packer-language', 'World Language dept. standards (all languages)'], ['standards:packer-bio', 'Bio dept. standards'], ['standards:average', 'Other standards (average of levels)'], ['letter', 'Letter from teacher']];
   const letters = ['A', 'A-', 'B+', 'B', 'B-', 'C+'];
-  sheet('Your classes', `<p class="note">We found these in Google Classroom. Turn off anything that isn't a class, and check how each one is graded.</p>
+  const sh = sheet('Your classes', `<p class="note">We found these in Google Classroom. Turn off anything that isn't a class, and check how each one is graded.</p>
     <div class="field"><div class="label">Usual target grade</div><div class="seg" id="tg">${letters.map(l => `<button data-v="${l}" aria-pressed="${l === 'A'}">${l}</button>`).join('')}</div></div>
     <div class="field">${list.map((c, i) => `<div class="setup-class" data-i="${i}">
       <label class="row1"><input type="checkbox" ${c.include ? 'checked' : ''}><span>${esc(c.name)}</span></label>
@@ -53,7 +73,7 @@ export async function openClassWizard(api) {
       ${c.detectedCategories && c.detectedCategories.length ? `<p class="note" style="margin:0">Categories from Classroom: ${c.detectedCategories.map(x => esc(x.name) + (x.weight ? ' ' + Math.round(x.weight * 100) + '%' : '')).join(', ')}</p>` : ''}
     </div>`).join('')}</div>
     <div class="row-actions"><button class="btn" data-finish>Finish setup</button></div>`);
-  const el = document.querySelector('.sheet');
+  const el = sh.el;
   on(el, 'click', '#tg button', (e, b) => el.querySelectorAll('#tg button').forEach(x => x.setAttribute('aria-pressed', x === b)));
   el.querySelector('[data-finish]').onclick = async () => {
     const classes = [...el.querySelectorAll('.setup-class')].map(box => {
@@ -62,7 +82,7 @@ export async function openClassWizard(api) {
     });
     const target = el.querySelector('#tg [aria-pressed="true"]').dataset.v;
     el.querySelector('[data-finish]').textContent = 'Setting up…';
-    try { await api('setup.finish', { classes, target }); close(); toast('All set. Your classes are loading.'); location.reload(); }
+    try { await api('setup.finish', { classes, target }); close(); toast('All set. Your classes are loading.'); setTimeout(() => location.reload(), 500); }
     catch (e) { toast('Setup failed: ' + e.message); el.querySelector('[data-finish]').textContent = 'Try again'; }
   };
 }

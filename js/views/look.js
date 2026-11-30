@@ -54,7 +54,8 @@ function body() {
       <li><i style="--k:linear-gradient(90deg,#2f7d4f 0 25%,#2b4f9e 0 50%,#a8780a 0 75%,#6b3fa0 0)"></i><span><b>Class colors</b> only tell you which class. Folders use their class color unless you pick one.</span></li></ul></div>
     ${store.snap ? `<div class="field"><div class="label">Class colors</div><div class="class-colors">${store.snap.classes.map(c => { const cur = store.cls(c.id).base; return `<div class="cc"><span class="cc-name"><i class="dot" style="--c:${cur}"></i>${c.short}</span><div class="swatches small">${CLASS_COLORS.map(x => `<button class="swatch" style="--sw:${x}" data-cc="${c.id}" data-col="${x}" aria-pressed="${cur.toLowerCase() === x}" aria-label="${c.short} ${x}"></button>`).join('')}</div></div>`; }).join('')}</div></div>` : ''}
     <h3 class="set-h">Account</h3>
-    <div class="field">${store.conn ? `<p class="note" style="margin:0 0 10px">Connected to your Pelican Portal sheet. Your data lives in your Google account.</p><button class="btn quiet" data-disconnect>Disconnect this phone</button>` : `<p class="note" style="margin:0 0 10px">You're seeing sample data.</p><button class="btn" data-act="setup">Set up with your classes</button>`}</div>
+    <div class="field">${store.conn && store.conn.mode === 'google' ? `<p class="note" style="margin:0 0 10px">Signed in as <b>${store.conn.email}</b>. Your data is saved in your own Google Drive, hidden from everyone else.</p><button class="btn quiet" data-signout>Sign out on this device</button>`
+      : store.conn ? `<p class="note" style="margin:0 0 10px">Connected to your Pelican Portal sheet. Your data lives in your Google account.</p><button class="btn quiet" data-disconnect>Disconnect this phone</button>` : `<p class="note" style="margin:0 0 10px">You're seeing sample data.</p><button class="btn" data-act="setup">Set up with your classes</button>`}</div>
     <div class="row-actions"><button class="btn quiet" data-reset>Reset to ${THEMES[p.theme].name} defaults</button></div>`;
 }
 
@@ -72,6 +73,7 @@ export function openLook() {
   on(root, 'click', '[data-ask]', (e, b) => { store.savePrefs({ askRating: b.dataset.ask === '1' }); redraw(); });
   on(root, 'click', '[data-chk]', (e, b) => { store.savePrefs({ checkShape: b.dataset.chk }); redraw(); });
   on(root, 'click', '[data-tdef]', (e, b) => { store.savePrefs({ targetDefault: b.dataset.tdef }); redraw(); });
+  on(root, 'click', '[data-signout]', () => import('./setup.js').then(m => m.signOutHere()));
   on(root, 'click', '[data-disconnect]', () => { localStorage.removeItem('pp.conn'); localStorage.removeItem('pp.snap'); location.reload(); });
   on(root, 'click', '[data-cc]', (e, b) => { store.savePrefs({ classColors: Object.assign({}, store.prefs.classColors, { [b.dataset.cc]: b.dataset.col }) }); redraw(); });
   on(root, 'click', '[data-reset]', () => { store.savePrefs({ accent: null, radius: null, density: null, font: null, photo: 'school' }); redraw(); });
