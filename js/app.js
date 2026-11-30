@@ -1,5 +1,7 @@
 // Boot, routing, and the app shell (app bar, tab bar, quick-add button).
 import { store, applyLook } from './store.js';
+import { SCRIPT_URL } from './config.js';
+import { toast } from './toast.js';
 import { countUp } from './motion.js';
 import { refresh, flushQueue } from './api.js';
 import { icon } from './icons.js';
@@ -87,6 +89,8 @@ function render() {
 
 function route() { current = (location.hash || '#today').slice(1).split('?')[0] || 'today'; bound.clear(); const v = $('#view'); const n = v.cloneNode(false); v.replaceWith(n); render(); }
 
+function hideSplashNow() { const sp = document.getElementById('splash'); if (sp) { sp.classList.add('out'); setTimeout(() => sp.remove(), 450); } }
+
 async function boot() {
   const q = new URLSearchParams(location.search);
   if (q.has('theme')) store.prefs.theme = q.get('theme');
@@ -97,17 +101,26 @@ async function boot() {
   if (keep) document.body.prepend(keep);
   store.on(render);
   addEventListener('hashchange', route);
+  const HOST = window.PP_HOST, A = window.PP_BASE || '';
+  if (HOST === 'gas') store.conn = { mode: 'gas' };                 // running inside the Packer Apps Script page
+  else if (SCRIPT_URL && !q.has('dev') && !(store.conn && store.conn.mode === 'google')) { location.replace(SCRIPT_URL); return; }
+  if (HOST === 'gas') document.addEventListener('click', e => { const a = e.target.closest('a[target="_blank"]'); if (a) { e.preventDefault(); window.open(a.href, '_blank', 'noopener'); } });
   const justConnected = readConnectLink();
   store.dev = q.has('dev') || !store.conn;
   if (store.dev) {
-    const s = await fetch('dev/fixture.json').then(r => r.json());
+    const s = await fetch(A + 'dev/fixture.json').then(r => r.json());
     store.devNow = s.at;
     store.setSnap(s);
   } else {
     const cached = store.cachedSnap(); if (cached) store.setSnap(cached);
     if (store.conn.mode === 'google') import('./google.js').then(g => g.loadGis()).catch(() => {});
-    refresh(false).then(() => flushQueue()).catch(e => {
-      if (e && e.needSignIn && !store.snap) { store.conn = null; store.dev = true; fetch('dev/fixture.json').then(r => r.json()).then(s => { store.devNow = s.at; store.setSnap(s); openSetup(); }); }
+    if (HOST === 'gas') ask('ping').then(p => {           // one call first, so a brand-new student's data sheet is made once
+      store.conn.email = p.email;
+      if (p.setup) return refresh(false);
+      hideSplashNow(); openClassWizard(ask);
+    }).catch(e => { hideSplashNow(); toast(e.message); });
+    else refresh(false).then(() => flushQueue()).catch(e => {
+      if (e && e.needSignIn && !store.snap) { store.conn = null; store.dev = true; fetch(A + 'dev/fixture.json').then(r => r.json()).then(s => { store.devNow = s.at; store.setSnap(s); openSetup(); }); }
       else if (e && e.needSignIn) { store.stale = true; store.emit(); }
     });
   }
@@ -116,7 +129,7 @@ async function boot() {
   hideSplash(); store.on(hideSplash); store.on(navMeta);          // first-ever load waits for real data; later loads open instantly from the saved copy
   resumeFocus();
   if (justConnected) ask('ping').then(p => { if (!p.setup) openClassWizard(ask); }).catch(() => {});
-  if ('serviceWorker' in navigator && !store.dev && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && !store.dev && !HOST && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   document.addEventListener('click', e => { if (e.target.closest('[data-act="setup"]')) openSetup(); });
 }
 boot();

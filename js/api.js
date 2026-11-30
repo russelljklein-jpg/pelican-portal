@@ -7,6 +7,13 @@ const queue = () => { try { return JSON.parse(localStorage.getItem(QKEY) || '[]'
 const saveQ = q => localStorage.setItem(QKEY, JSON.stringify(q));
 
 const google = () => store.conn && store.conn.mode === 'google';
+const gas = () => store.conn && store.conn.mode === 'gas';
+/** Inside the Packer (Apps Script) page: call the backend directly as the signed-in student. */
+function runGas(fn, args) {
+  return new Promise((res, rej) => google_script().withSuccessHandler(t => { const j = JSON.parse(t); j.ok ? res(j) : rej(new Error(j.error || 'Request failed')); })
+    .withFailureHandler(e => rej(new Error((e && e.message) || 'Couldn\'t reach Google. Check your connection.'))).api(fn, JSON.stringify(args || {})));
+}
+const google_script = () => window.google.script.run;
 let localMod = null;
 const L = () => localMod || (localMod = import('./local.js'));
 
@@ -14,6 +21,7 @@ async function post(fn, args) {
   if (store.dev) return { ok: true, result: {}, dev: true };
   if (!store.conn) throw new Error('Not connected');
   if (google()) return (await L()).local(fn, args);
+  if (gas()) return runGas(fn, args);
   const r = await fetch(store.conn.u, { method: 'POST', body: JSON.stringify({ key: store.conn.k, fn, args }), redirect: 'follow' });
   const j = await r.json();
   if (!j.ok) throw new Error(j.error || 'Request failed');
@@ -26,7 +34,7 @@ export async function call(fn, args = {}) {
     if (j.snapshot) store.setSnap(j.snapshot);
     return j.result;
   } catch (e) {
-    if (!google() && (!navigator.onLine || e instanceof TypeError)) { const q = queue(); q.push({ fn, args, t: Date.now() }); saveQ(q); return { queued: true }; }
+    if (!google() && !gas() && (!navigator.onLine || e instanceof TypeError)) { const q = queue(); q.push({ fn, args, t: Date.now() }); saveQ(q); return { queued: true }; }
     throw e;
   }
 }

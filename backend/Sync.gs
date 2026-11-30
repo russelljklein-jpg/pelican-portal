@@ -5,7 +5,7 @@
  */
 
 function syncJob() {
-  const lock = LockService.getScriptLock(); if (!lock.tryLock(20000)) return;
+  const lock = LockService.getUserLock(); if (!lock.tryLock(20000)) return;
   try { sync_(); } finally { lock.releaseLock(); }
 }
 

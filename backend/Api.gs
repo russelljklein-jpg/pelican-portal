@@ -10,9 +10,29 @@ function doPost(e) {
 }
 
 function doGet(e) {
-  const p = e.parameter || {};
+  const p = (e && e.parameter) || {};
   if (p.key && p.fn) { let args = {}; try { args = JSON.parse(p.args || '{}'); } catch (x) {} return json_(handle_(p.key, p.fn, args)); }
-  return HtmlService.createHtmlOutput('<p style="font:16px -apple-system,Helvetica;padding:24px">Pelican Portal backend is running.</p>').setTitle('Pelican Portal');
+  // The app itself. Its code and images load from GitHub Pages; this page runs it as the student who opened it.
+  return HtmlService.createHtmlOutputFromFile('Index').setTitle('Pelican Portal')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1, viewport-fit=cover')
+    .setFaviconUrl(APP_URL + 'img/icon-192.png')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+/** For the app page (google.script.run): runs as the signed-in student, so no key is needed. Returns JSON text. */
+function api(fn, argsJson) {
+  let a = {}; try { a = JSON.parse(argsJson || '{}'); } catch (x) {}
+  const lock = MUTATIONS[fn] ? LockService.getUserLock() : null;
+  if (lock && !lock.tryLock(25000)) return JSON.stringify({ ok: false, error: 'Busy, try again' });
+  try {
+    if (fn === 'setup.finish') { try { installTriggers_(); } catch (e) { console.log('triggers: ' + e); } }   // hourly sync + Sunday recap, as this student
+    const r = route_(fn, a);
+    if (MUTATIONS[fn]) { invalidate_(); return JSON.stringify({ ok: true, result: r, snapshot: snapshot_(false) }); }
+    return JSON.stringify({ ok: true, result: r });
+  } catch (e) {
+    console.error(fn + ': ' + e.stack);
+    return JSON.stringify({ ok: false, error: String(e.message || e) });
+  } finally { if (lock) lock.releaseLock(); }
 }
 
 function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -28,7 +48,7 @@ const MUTATIONS = { 'calendar.push': 1, 'task.rate': 1, 'today.reorder': 1, 'day
 
 function handle_(key, fn, a) {
   if (!keyOk_(key)) return { ok: false, error: 'Not connected. Re-link the app from your Pelican Portal sheet.' };
-  const lock = MUTATIONS[fn] ? LockService.getScriptLock() : null;
+  const lock = MUTATIONS[fn] ? LockService.getUserLock() : null;
   if (lock && !lock.tryLock(25000)) return { ok: false, error: 'Busy, try again' };
   try {
     const r = route_(fn, a);

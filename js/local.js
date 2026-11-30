@@ -152,10 +152,10 @@ const Classroom = { Courses: {
 const noop = new Proxy(function () {}, { get: () => noop, apply: () => noop });
 const G = {
   Classroom, CalendarApp, DocumentApp,
-  SpreadsheetApp: { openById: () => book, getActiveSpreadsheet: () => book, getUi: () => { throw new Error('No sheet menus here'); } },
-  CacheService: { getScriptCache: () => ({ get: k => memCache.get(k) ?? null, getAll: ks => { const o = {}; ks.forEach(k => { if (memCache.has(k)) o[k] = memCache.get(k); }); return o; },
+  SpreadsheetApp: { openById: () => book, getActiveSpreadsheet: () => book, create: () => book, getUi: () => { throw new Error('No sheet menus here'); } },
+  CacheService: { getUserCache: () => G.CacheService.getScriptCache(), getScriptCache: () => ({ get: k => memCache.get(k) ?? null, getAll: ks => { const o = {}; ks.forEach(k => { if (memCache.has(k)) o[k] = memCache.get(k); }); return o; },
     putAll: m => Object.keys(m).forEach(k => memCache.set(k, m[k])), put: (k, v) => memCache.set(k, v), remove: k => memCache.delete(k) }) },
-  PropertiesService: { getScriptProperties: () => ({ getProperty: k => db.props[k] ?? null, setProperty: (k, v) => { db.props[k] = String(v); } }) },
+  PropertiesService: { getUserProperties: () => G.PropertiesService.getScriptProperties(), getScriptProperties: () => ({ getProperty: k => db.props[k] ?? null, setProperty: (k, v) => { db.props[k] = String(v); } }) },
   Utilities: {
     formatDate: (d, tz, p) => fmt(d, p), DigestAlgorithm: { MD5: 'MD5', SHA_256: 'SHA_256' },
     computeDigest: (alg, s) => md5(String(s)).map(b => b > 127 ? b - 256 : b),
@@ -163,7 +163,7 @@ const G = {
     getUuid: () => (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2)),
   },
   Session: { getScriptTimeZone: () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/New_York', getEffectiveUser: () => ({ getEmail: () => user ? user.email : '' }) },
-  LockService: { getScriptLock: () => ({ tryLock: () => true, waitLock() {}, releaseLock() {} }) },
+  LockService: { getScriptLock: () => ({ tryLock: () => true, waitLock() {}, releaseLock() {} }), getUserLock: () => ({ tryLock: () => true, waitLock() {}, releaseLock() {} }) },
   ScriptApp: noop, MailApp: noop, HtmlService: noop, ContentService: noop,
 };
 const E = makeEngine(G);

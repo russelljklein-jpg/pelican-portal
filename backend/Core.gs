@@ -35,25 +35,25 @@ function sum_(a) { return a.reduce((t, x) => t + x, 0); }
 function by_(f) { return (a, b) => { const x = f(a), y = f(b); return x < y ? -1 : x > y ? 1 : 0; }; }
 
 // ---------- properties ----------
-function props_() { return PropertiesService.getScriptProperties(); }
+function props_() { return PropertiesService.getUserProperties(); }      // per student: the web app runs as whoever opens it
 function prop_(k, def) { const v = props_().getProperty(k); return v === null ? def : v; }
 
 // ---------- chunked cache (CacheService values cap at 100KB) ----------
 function cacheGet_(key) {
-  const c = CacheService.getScriptCache(), n = c.get(key + ':n'); if (!n) return null;
+  const c = CacheService.getUserCache(), n = c.get(key + ':n'); if (!n) return null;
   const keys = []; for (let i = 0; i < +n; i++) keys.push(key + ':' + i);
   const parts = c.getAll(keys); let s = '';
   for (let i = 0; i < keys.length; i++) { if (parts[keys[i]] == null) return null; s += parts[keys[i]]; }
   try { return JSON.parse(s); } catch (e) { return null; }
 }
 function cachePut_(key, obj, secs) {
-  const c = CacheService.getScriptCache(), s = JSON.stringify(obj), size = 90000, map = {};
+  const c = CacheService.getUserCache(), s = JSON.stringify(obj), size = 90000, map = {};
   const n = Math.ceil(s.length / size) || 1;
   for (let i = 0; i < n; i++) map[key + ':' + i] = s.slice(i * size, (i + 1) * size);
   map[key + ':n'] = String(n);
   c.putAll(map, secs || 3600);
 }
-function cacheDrop_(key) { CacheService.getScriptCache().remove(key + ':n'); }
+function cacheDrop_(key) { CacheService.getUserCache().remove(key + ':n'); }
 
 // ======================================================================
 // STORAGE: the "Pelican Portal Data" spreadsheet in the student's Drive
@@ -70,8 +70,11 @@ let SS_ = null;
 function book_() {
   if (SS_) return SS_;
   const id = prop_('DATA_ID', '');
-  SS_ = id ? SpreadsheetApp.openById(id) : SpreadsheetApp.getActiveSpreadsheet();
-  if (!SS_) throw new Error('No data spreadsheet. Run Pelican Portal > Set up first.');
+  if (id) { try { SS_ = SpreadsheetApp.openById(id); } catch (e) { SS_ = null; } }
+  if (!SS_) {                                    // first visit: make this student's data sheet in their own Drive
+    SS_ = SpreadsheetApp.create('Pelican Portal Data');
+    props_().setProperty('DATA_ID', SS_.getId());
+  }
   return SS_;
 }
 function tab_(name) {

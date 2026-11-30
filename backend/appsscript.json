@@ -20,5 +20,5 @@
     "https://www.googleapis.com/auth/script.container.ui",
     "https://www.googleapis.com/auth/userinfo.email"
   ],
-  "webapp": { "executeAs": "USER_DEPLOYING", "access": "ANYONE_ANONYMOUS" }
+  "webapp": { "executeAs": "USER_ACCESSING", "access": "DOMAIN" }
 }

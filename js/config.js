@@ -1,5 +1,9 @@
 // Google sign-in settings. The client ID comes from the "Pelican Portal" Google Cloud project
 // (Google Auth Platform > Clients). It is public by design; there is no secret in the app.
+// The Packer version: an Apps Script web app owned by a Packer account, so it counts as Packer's own
+// app and needs no admin review. Students open this link and sign in with their Packer Google account.
+export const SCRIPT_URL = '';
+
 export const GOOGLE_CLIENT_ID = '369239719481-rt4fk7rqk0lrl4ordrc624qk6jm6rk1n.apps.googleusercontent.com';
 
 // What the app asks Google for. All read-only except: its own hidden data file in Drive,

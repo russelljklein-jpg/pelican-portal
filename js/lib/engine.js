@@ -15,9 +15,29 @@ function doPost(e) {
 }
 
 function doGet(e) {
-  const p = e.parameter || {};
+  const p = (e && e.parameter) || {};
   if (p.key && p.fn) { let args = {}; try { args = JSON.parse(p.args || '{}'); } catch (x) {} return json_(handle_(p.key, p.fn, args)); }
-  return HtmlService.createHtmlOutput('<p style="font:16px -apple-system,Helvetica;padding:24px">Pelican Portal backend is running.</p>').setTitle('Pelican Portal');
+  // The app itself. Its code and images load from GitHub Pages; this page runs it as the student who opened it.
+  return HtmlService.createHtmlOutputFromFile('Index').setTitle('Pelican Portal')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1, viewport-fit=cover')
+    .setFaviconUrl(APP_URL + 'img/icon-192.png')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+/** For the app page (google.script.run): runs as the signed-in student, so no key is needed. Returns JSON text. */
+function api(fn, argsJson) {
+  let a = {}; try { a = JSON.parse(argsJson || '{}'); } catch (x) {}
+  const lock = MUTATIONS[fn] ? LockService.getUserLock() : null;
+  if (lock && !lock.tryLock(25000)) return JSON.stringify({ ok: false, error: 'Busy, try again' });
+  try {
+    if (fn === 'setup.finish') { try { installTriggers_(); } catch (e) { console.log('triggers: ' + e); } }   // hourly sync + Sunday recap, as this student
+    const r = route_(fn, a);
+    if (MUTATIONS[fn]) { invalidate_(); return JSON.stringify({ ok: true, result: r, snapshot: snapshot_(false) }); }
+    return JSON.stringify({ ok: true, result: r });
+  } catch (e) {
+    console.error(fn + ': ' + e.stack);
+    return JSON.stringify({ ok: false, error: String(e.message || e) });
+  } finally { if (lock) lock.releaseLock(); }
 }
 
 function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -33,7 +53,7 @@ const MUTATIONS = { 'calendar.push': 1, 'task.rate': 1, 'today.reorder': 1, 'day
 
 function handle_(key, fn, a) {
   if (!keyOk_(key)) return { ok: false, error: 'Not connected. Re-link the app from your Pelican Portal sheet.' };
-  const lock = MUTATIONS[fn] ? LockService.getScriptLock() : null;
+  const lock = MUTATIONS[fn] ? LockService.getUserLock() : null;
   if (lock && !lock.tryLock(25000)) return { ok: false, error: 'Busy, try again' };
   try {
     const r = route_(fn, a);
@@ -263,25 +283,25 @@ function sum_(a) { return a.reduce((t, x) => t + x, 0); }
 function by_(f) { return (a, b) => { const x = f(a), y = f(b); return x < y ? -1 : x > y ? 1 : 0; }; }
 
 // ---------- properties ----------
-function props_() { return PropertiesService.getScriptProperties(); }
+function props_() { return PropertiesService.getUserProperties(); }      // per student: the web app runs as whoever opens it
 function prop_(k, def) { const v = props_().getProperty(k); return v === null ? def : v; }
 
 // ---------- chunked cache (CacheService values cap at 100KB) ----------
 function cacheGet_(key) {
-  const c = CacheService.getScriptCache(), n = c.get(key + ':n'); if (!n) return null;
+  const c = CacheService.getUserCache(), n = c.get(key + ':n'); if (!n) return null;
   const keys = []; for (let i = 0; i < +n; i++) keys.push(key + ':' + i);
   const parts = c.getAll(keys); let s = '';
   for (let i = 0; i < keys.length; i++) { if (parts[keys[i]] == null) return null; s += parts[keys[i]]; }
   try { return JSON.parse(s); } catch (e) { return null; }
 }
 function cachePut_(key, obj, secs) {
-  const c = CacheService.getScriptCache(), s = JSON.stringify(obj), size = 90000, map = {};
+  const c = CacheService.getUserCache(), s = JSON.stringify(obj), size = 90000, map = {};
   const n = Math.ceil(s.length / size) || 1;
   for (let i = 0; i < n; i++) map[key + ':' + i] = s.slice(i * size, (i + 1) * size);
   map[key + ':n'] = String(n);
   c.putAll(map, secs || 3600);
 }
-function cacheDrop_(key) { CacheService.getScriptCache().remove(key + ':n'); }
+function cacheDrop_(key) { CacheService.getUserCache().remove(key + ':n'); }
 
 // ======================================================================
 // STORAGE: the "Pelican Portal Data" spreadsheet in the student's Drive
@@ -298,8 +318,11 @@ let SS_ = null;
 function book_() {
   if (SS_) return SS_;
   const id = prop_('DATA_ID', '');
-  SS_ = id ? SpreadsheetApp.openById(id) : SpreadsheetApp.getActiveSpreadsheet();
-  if (!SS_) throw new Error('No data spreadsheet. Run Pelican Portal > Set up first.');
+  if (id) { try { SS_ = SpreadsheetApp.openById(id); } catch (e) { SS_ = null; } }
+  if (!SS_) {                                    // first visit: make this student's data sheet in their own Drive
+    SS_ = SpreadsheetApp.create('Pelican Portal Data');
+    props_().setProperty('DATA_ID', SS_.getId());
+  }
   return SS_;
 }
 function tab_(name) {
@@ -1061,7 +1084,7 @@ function syllabusFor_(cls, courseId, fresh) {
  */
 
 function syncJob() {
-  const lock = LockService.getScriptLock(); if (!lock.tryLock(20000)) return;
+  const lock = LockService.getUserLock(); if (!lock.tryLock(20000)) return;
   try { sync_(); } finally { lock.releaseLock(); }
 }
 
