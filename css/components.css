@@ -855,3 +855,11 @@ html[data-look="glass"] .tab-ind::before { width: calc(100% - 4px); margin: 0 au
 @media (max-width: 360px) { .t-meta { overflow: hidden; } }
 .t-body { min-width: 0; } .t-title { overflow-wrap: anywhere; }
 .t-title { min-width: 0; max-width: 100%; justify-self: stretch; } .t-body > * { min-width: 0; max-width: 100%; }
+/* Phones: no priority/time column; titles stay on one line */
+@media (max-width: 600px) {
+  .task .t-side { display: none; }
+  .task, .task.has-handle { grid-template-columns: 26px minmax(0, 1fr) 22px; }
+  .task:not(.has-handle) { grid-template-columns: 26px minmax(0, 1fr); }
+  .t-title { -webkit-line-clamp: 1; display: block; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+  .task.open .t-title { white-space: normal; }
+}
