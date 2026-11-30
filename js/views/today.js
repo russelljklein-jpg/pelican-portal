@@ -247,14 +247,14 @@ function render(s, now) {
     return dayBlock(d.k, { tile: tileFor(s, d.ms), title: rel === 'tomorrow' ? 'Tomorrow' : '', preview, sub: plural(n, 'item'),
       load: l.length ? `${meter(L, true)}<span>${L.label}</span>` : '' }, tests.map(testRow).join('') + dayItems(l, d.k), { accept: true });
   };
-  const weekBlock = (k, title, days, extra = '') => {
+  const weekBlock = (k, title, days, extra = '', action = '') => {
     const inner = days.map(dayHTML).join('') + extra;
     if (!inner.trim()) return '';
-    const m = days.reduce((a, d) => a + F(d.list).reduce((x, t) => x + t.mins, 0), 0) + (k === 'w:this' ? left : 0);
-    const nDays = Math.max(1, days.filter(d => new Date(d.ms).getDay() % 6).length + (k === 'w:this' ? 1 : 0));
+    const m = days.reduce((a, d) => a + F(d.list).reduce((x, t) => x + t.mins, 0), 0);
+    const nDays = Math.max(1, days.filter(d => new Date(d.ms).getDay() % 6).length);
     const L = load(m, budget, nDays);
     return `<section class="week${shut[k] ? ' shut' : ''}" data-week="${k}">
-      <div class="week-head"><button class="week-title" data-act="collapse" data-k="${k}" aria-expanded="${!shut[k]}"><span>${title}</span>${icon('down', 'chev')}</button>
+      <div class="week-head"><button class="week-title" data-act="collapse" data-k="${k}" aria-expanded="${!shut[k]}"><span>${title}</span>${icon('down', 'chev')}</button>${action}
         ${m ? `<span class="week-load">${meter(L)}<span><b>${L.score.toFixed(1)}</b> ${L.label.toLowerCase()}, about ${mins(m)}</span></span>` : ''}</div>
       <div class="collapse"><div class="week-body">${inner}</div></div></section>`;
   };
@@ -263,9 +263,16 @@ function render(s, now) {
   const missing = F(B.missing);
   let h = '';
   if (missing.length) h += dayBlock('missing', { title: 'Missing', sub: 'Past due and not turned in' }, dayItems(missing, 'missing'), { cls: 'bad' });
-  h += `<section class="week this" data-week="w:this">
-      <div class="week-head"><span class="week-title static"><span>This week</span></span><button class="link small-link" data-act="balance">Balance my week</button>${(() => { const m = left + thisDays.reduce((a, d) => a + F(d.list).reduce((x, t) => x + t.mins, 0), 0); const L = load(m, budget, Math.max(1, thisDays.filter(d => new Date(d.ms).getDay() % 6).length + 1)); return m ? `<span class="week-load">${meter(L)}<span><b>${L.score.toFixed(1)}</b> ${L.label.toLowerCase()}, about ${mins(m)}</span></span>` : ''; })()}</div>
-      <div class="week-body">${dayBlock('today', todayHead, todayBody, { accept: true, cls: 'today' })}${thisDays.map(dayHTML).join('')}</div></section>`;
+  // Today stands on its own: the one list that matters now. The rest of the week sits below it, quieter.
+  const tile = tileFor(s, now), shutT = shut.today;
+  h += `<section class="day today today-block${shutT ? ' shut' : ''}" data-week="today">
+      <div class="tb-head day-head" data-drop="today" data-accept="1">
+        <button class="tb-title" data-act="collapse" data-k="today" aria-expanded="${!shutT}"><span>Today</span>${icon('down', 'chev')}</button>
+        <span class="tb-sub">${[tile.md, tile.cyc ? 'Day ' + tile.cyc : '', total ? `${td.length} of ${total} done` : ''].filter(Boolean).join(', ')}</span>
+        ${tl.length ? `<span class="tb-load">${meter(Lt, true)}<span>${Lt.label}</span></span>` : ''}
+      </div>
+      <div class="collapse"${shutT ? ' inert' : ''}><div class="day-body tb-body">${todayBody}</div></div></section>`;
+  h += weekBlock('w:this', 'Rest of this week', thisDays, '', '<button class="link small-link" data-act="balance">Balance my week</button>');
   h += weekBlock('w:next', 'Next week', nextDays);
   h += weekBlock('w:later', 'Later', restDays, (() => {
     const l = F(B.later), n = F(B.nodate);
