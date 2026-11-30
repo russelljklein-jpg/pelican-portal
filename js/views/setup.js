@@ -82,7 +82,9 @@ export async function openClassWizard(api) {
     });
     const target = el.querySelector('#tg [aria-pressed="true"]').dataset.v;
     el.querySelector('[data-finish]').textContent = 'Setting up…';
-    try { await api('setup.finish', { classes, target }); close(); toast('All set. Your classes are loading.'); setTimeout(() => location.reload(), 500); }
-    catch (e) { toast('Setup failed: ' + e.message); el.querySelector('[data-finish]').textContent = 'Try again'; }
+    const { showLoader } = await import('../loader.js');
+    const hide = showLoader(['Saving your classes', 'Reading assignments from Classroom', 'Reading your syllabi', 'Working out your grades', 'Finding tests on the way', 'Almost done']);
+    try { await api('setup.finish', { classes, target }); close(); location.reload(); }
+    catch (e) { hide(); toast('Setup failed: ' + e.message); el.querySelector('[data-finish]').textContent = 'Try again'; }
   };
 }

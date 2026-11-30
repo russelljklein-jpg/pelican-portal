@@ -8,6 +8,8 @@ import { icon } from './icons.js';
 import { $, on } from './util.js';
 import { renderToday, bindToday } from './views/today.js';
 import { openLook } from './views/look.js';
+import { openProfile, initials } from './views/profile.js';
+import { splashStatus, showLoader } from './loader.js';
 import { openAdd } from './views/edit.js';
 import { resumeFocus } from './views/focus.js';
 import { readConnectLink, openSetup, openClassWizard } from './views/setup.js';
@@ -34,6 +36,7 @@ function shell() {
         <span class="where" id="where"></span>
         <button class="iconbtn" aria-label="Search">${icon('search')}</button>
         <button class="iconbtn" aria-label="Look and settings" id="gear">${icon('settings')}</button>
+        <button class="avatar" aria-label="Your profile" id="me"><span></span></button>
       </header>
       <main id="view"></main>
     </div>
@@ -41,6 +44,9 @@ function shell() {
     <nav class="tabbar" aria-label="Sections"><div class="tabs-in"><span class="tab-ind" aria-hidden="true"></span>${TABS.map(t => `<a class="tab" href="#${t.id}" data-tab="${t.id}"><b>${t.label}</b><small data-meta="${t.id}">&nbsp;</small></a>`).join('')}</div></nav>`;
   addEventListener('scroll', onScroll, { passive: true });
   $('#gear').onclick = openLook;
+  $('#me').onclick = () => openProfile();
+  const paint = () => { const a = document.querySelector('#me span'); if (a) a.textContent = initials(); };
+  paint(); store.on(paint);
   document.querySelector('.fab').onclick = () => openAdd();
 }
 
@@ -96,6 +102,7 @@ async function boot() {
   if (q.has('theme')) store.prefs.theme = q.get('theme');
   if (q.has('mode')) store.prefs.mode = q.get('mode');
   applyLook();
+  splashStatus(['Getting your classes from Google', 'Checking assignments and due dates', 'Working out your grades', 'Almost there']);
   const keep = document.getElementById('splash');
   shell();
   if (keep) document.body.prepend(keep);
