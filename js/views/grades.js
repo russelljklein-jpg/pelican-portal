@@ -2,7 +2,7 @@
 import { store } from '../store.js';
 // Grade math needs Classroom's own category names (the list shows friendly names in .cat).
 const raw = items => items.map(w => Object.assign({}, w, { cat: w.ccat != null ? w.ccat : w.cat }));
-import { call } from '../api.js';
+import { call, ask } from '../api.js';
 import { icon } from '../icons.js';
 import { esc, monthDay, on, DAY, plural, ymd } from '../util.js';
 import { whatIf_, neededScore_, gradeClass_, PRESETS } from '../lib/grades.js';
@@ -139,13 +139,20 @@ function standardsBody(c) {
 function letterBody(c) {
   const list = c.items.slice().sort((a, b) => (b.due || b.created) - (a.due || a.created));
   const st = { graded: 'Graded', returned: 'Returned', turned_in: 'Turned in', missing: 'Missing', open: 'Not turned in' };
-  return `<section class="block"><p class="note">This teacher posts letter grades, not points. Your letter is ${esc(c.letter || 'not set')}.</p></section>
+  const L = ['A', 'A-', 'B+', 'B', 'B-', 'C+', 'C'];
+  return `<section class="block"><h2>Your letter</h2><p class="note">This teacher gives letter grades, not points. Pick the one on your latest report or from your teacher.</p>
+      <div class="seg letter-pick">${L.map(l => `<button data-letter="${l}" aria-pressed="${c.letter === l}">${l}</button>`).join('')}</div></section>
     <section class="block"><h2>Classroom work</h2>${list.length ? `<div class="glist">${list.map(w => `<a class="g" ${w.link ? `href="${esc(w.link)}" target="_blank" rel="noopener"` : ''}><span class="g-t">${esc(w.title)}<small>${w.due ? 'Due ' + monthDay(w.due) : 'No due date'}</small></span>
       <span class="g-s"><b class="${w.status === 'missing' ? 'bad' : ''}">${w.score != null ? `${+w.score.toFixed(2)} / ${w.max}` : st[w.status] || ''}</b></span>${w.link ? icon('out', 'g-out') : ''}</a>`).join('')}</div>` : '<p class="empty">Nothing posted yet.</p>'}</section>`;
 }
 
 function wire(p, c) {
   p.querySelector('[data-back]').onclick = closeClass;
+  p.querySelectorAll('[data-letter]').forEach(b => b.onclick = async () => {
+    const v = b.dataset.letter; c.letter = v; p.innerHTML = classPage(c); wire(p, c); store.emit();      // show it now
+    try { const cur = await ask('settings.get'); await call('settings.save', { patch: { classes: cur.classes.map(x => x.id === c.id ? Object.assign({}, x, { manualLetter: v }) : x) } }); toast(`${c.short} set to ${v}`); }
+    catch (e) { toast('Couldn\'t save: ' + e.message); }
+  });
   let x0 = null; p.addEventListener('touchstart', e => { x0 = e.touches[0].clientX < 30 ? e.touches[0].clientX : null; }, { passive: true });
   p.addEventListener('touchend', e => { if (x0 != null && e.changedTouches[0].clientX - x0 > 80) closeClass(); x0 = null; });
   const cls = Object.assign({ type: c.type }, c.config);

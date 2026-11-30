@@ -124,6 +124,7 @@ async function boot() {
     if (HOST === 'gas') refresh(false).then(snap => {     // one call: your saved copy shows instantly, this brings it up to date
       if (!snap.classes || !snap.classes.length) { hideSplashNow(); openClassWizard(ask); }
       ask('ping').then(p => { store.conn.email = p.email; store.emit(); }).catch(() => {});
+      if (snap.classes && snap.classes.length) import('./import.js').then(m => m.checkImport()).catch(() => {});
     }).catch(e => { hideSplashNow(); toast(e.message); });
     else refresh(false).then(() => flushQueue()).catch(e => {
       if (e && e.needSignIn && !store.snap) { store.conn = null; store.dev = true; fetch(A + (q.get('dev') === 'fixture' ? 'dev/fixture.json' : 'dev/demo.json')).then(r => r.json()).then(s => { store.devNow = s.at; store.setSnap(s); openSetup(); }); }
