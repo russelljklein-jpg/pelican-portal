@@ -977,17 +977,41 @@ function invalidate_() { cacheDrop_('snap'); }
  * Lines like "11/20 Memo due" become deadlines.
  */
 
-function findSyllabus_(courseId) {
-  let best = null;
-  courseMaterials_(courseId).forEach(m => (m.materials || []).forEach(x => {
-    const f = x.driveFile && x.driveFile.driveFile;
-    if (!f || !/syllab/i.test((m.title || '') + ' ' + (f.title || ''))) return;
-    const u = /unit\s*(\d+)/i.exec(m.title || '');
-    const rank = (u ? +u[1] * 1e13 : 0) + new Date(m.creationTime).getTime();
-    if (!best || rank > best.rank) best = { rank, id: f.id, title: m.title || f.title };
-  }));
-  return best;
+/** Syllabus-like topic names in a course ({topicId: true}). Needs classroom.topics.readonly; empty if not granted. */
+function syllabusTopics_(courseId) {
+  const out = {};
+  try {
+    let tok;
+    do {
+      const r = Classroom.Courses.Topics.list(courseId, { pageToken: tok, pageSize: 100 });
+      (r.topic || []).forEach(t => { if (/syllab|unit plan|calendar|schedule/i.test(t.name || '')) out[t.topicId] = 1; });
+      tok = r.nextPageToken;
+    } while (tok);
+  } catch (e) {}
+  return out;
 }
+
+/** PURE: rank candidate syllabus Docs, best first. A material counts if its title says "syllabus"
+ *  or it sits under a syllabus topic (teachers often title the doc after the unit). Docs only. */
+function rankSyllabi_(materials, topics) {
+  const out = [], seen = {};
+  (materials || []).forEach(m => (m.materials || []).forEach(x => {
+    const f = x.driveFile && x.driveFile.driveFile;
+    if (!f || seen[f.id]) return;
+    const link = f.alternateLink || '';
+    if (link && !/docs\.google\.com\/document/.test(link)) return;   // PDFs, Slides, Word files can't be read
+    const named = /syllab/i.test((m.title || '') + ' ' + (f.title || ''));
+    const filed = !!(topics && topics[m.topicId]);
+    if (!named && !filed) return;
+    seen[f.id] = 1;
+    const u = /unit\s*(\d+)/i.exec(m.title || '');
+    out.push({ rank: (u ? +u[1] * 1e13 : 0) + new Date(m.updateTime || m.creationTime).getTime(), id: f.id, title: m.title || f.title });
+  }));
+  return out.sort((a, b) => b.rank - a.rank);
+}
+
+function findSyllabi_(courseId) { return rankSyllabi_(courseMaterials_(courseId), syllabusTopics_(courseId)); }
+function findSyllabus_(courseId) { return findSyllabi_(courseId)[0] || null; }
 
 /** Year-less "m/d" -> the date nearest to today (handles Dec/Jan wrap). */
 function nearDate_(m, d, now) {
@@ -1070,17 +1094,27 @@ function parseSyllabusOutline_(outline, cls, now) {
   return { items: out, sessions: sessions.map(s => ({ date: s.date, title: s.title })) };
 }
 
-/** Tasks from a class's syllabus, cached 6h per doc. */
+/** Tasks from a class's syllabus, cached 6h per doc. With 'auto', tries the newest few candidates until one has homework. */
 function syllabusFor_(cls, courseId, fresh) {
-  if (!cls.syllabus) return { items: [], sessions: [], doc: null };
-  const doc = cls.syllabus === 'auto' ? findSyllabus_(courseId) : { id: cls.syllabus, title: 'Syllabus' };
-  if (!doc) return { items: [], sessions: [], doc: null };
-  const key = 'syl_' + doc.id;
-  let parsed = fresh ? null : cacheGet_(key);
-  if (!parsed) { parsed = parseSyllabusOutline_(docOutline_(doc.id), cls.id, Date.now()); cachePut_(key, parsed, 6 * 3600); }
-  const link = 'https://docs.google.com/document/d/' + doc.id + '/edit';
-  parsed.items.forEach(x => { x.id = 'syl_' + hash_(x.key); x.link = link; x.source = 'syllabus'; });
-  return { items: parsed.items, sessions: parsed.sessions, doc: { id: doc.id, title: doc.title, link } };
+  const none = { items: [], sessions: [], doc: null };
+  if (!cls.syllabus) return none;
+  const cands = cls.syllabus === 'auto' ? findSyllabi_(courseId).slice(0, 4) : [{ id: cls.syllabus, title: 'Syllabus' }];
+  let lastErr = null;
+  for (let i = 0; i < cands.length; i++) {
+    const doc = cands[i], key = 'syl_' + doc.id;
+    let parsed = fresh ? null : cacheGet_(key);
+    if (!parsed) {
+      try { parsed = parseSyllabusOutline_(docOutline_(doc.id), cls.id, Date.now()); }
+      catch (e) { lastErr = e; continue; }
+      cachePut_(key, parsed, 6 * 3600);
+    }
+    if (!parsed.items.length && cls.syllabus === 'auto') continue;
+    const link = 'https://docs.google.com/document/d/' + doc.id + '/edit';
+    parsed.items.forEach(x => { x.id = 'syl_' + hash_(x.key); x.link = link; x.source = 'syllabus'; });
+    return { items: parsed.items, sessions: parsed.sessions, doc: { id: doc.id, title: doc.title, link } };
+  }
+  if (lastErr && cls.syllabus !== 'auto') throw lastErr;   // only complain about a doc you picked yourself
+  return none;
 }
 
 // ---- backend/Sync.gs
@@ -1377,9 +1411,9 @@ function buildTasks_(input) {
     t.estimated = !(s && s.mins);
     if (t.at == null && t.due != null && t.time) { const m = minutesOfPure_(t.time); if (m != null) t.at = t.due + m * 60000; }
     t.ok = !!(s && s.ok);                              // you said it isn't missing (turned in on paper, excused, teacher's mistake)
-    t.missing = !t.done && !t.ok && t.due != null && (t.at != null ? t.at < now : t.due < today);
+    t.missing = t.source !== 'syllabus' && !t.done && !t.ok && t.due != null && (t.at != null ? t.at < now : t.due < today);
     return t;
-  }).filter(t => !t.hidden);
+  }).filter(t => !t.hidden && !(t.source === 'syllabus' && !t.done && !t.plan && !t.block && t.due != null && t.due < today));
 }
 
 function day0Pure_(ms) { const d = new Date(ms); d.setHours(0, 0, 0, 0); return d.getTime(); }

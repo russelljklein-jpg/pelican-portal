@@ -137,9 +137,9 @@ function buildTasks_(input) {
     t.estimated = !(s && s.mins);
     if (t.at == null && t.due != null && t.time) { const m = minutesOfPure_(t.time); if (m != null) t.at = t.due + m * 60000; }
     t.ok = !!(s && s.ok);                              // you said it isn't missing (turned in on paper, excused, teacher's mistake)
-    t.missing = !t.done && !t.ok && t.due != null && (t.at != null ? t.at < now : t.due < today);
+    t.missing = t.source !== 'syllabus' && !t.done && !t.ok && t.due != null && (t.at != null ? t.at < now : t.due < today);
     return t;
-  }).filter(t => !t.hidden);
+  }).filter(t => !t.hidden && !(t.source === 'syllabus' && !t.done && !t.plan && !t.block && t.due != null && t.due < today));
 }
 
 function day0Pure_(ms) { const d = new Date(ms); d.setHours(0, 0, 0, 0); return d.getTime(); }
